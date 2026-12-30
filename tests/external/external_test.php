@@ -89,6 +89,7 @@ final class external_test extends \advanced_testcase {
         $this->assertSame('scored', $result['state']);
         $this->assertSame(1, $result['attemptsleft']);
         $this->assertStringContainsString('62', $result['html']);
+        $this->assertStringContainsString('Window', $result['model']);
         $this->assertStringContainsString(get_string('aiestimate', 'mod_speechpractice'), $result['html']);
     }
 

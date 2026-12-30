@@ -51,12 +51,19 @@ class attempt_response {
      * @return array
      */
     public static function build(\stdClass $item, \stdClass $attempt, \context_module $context): array {
-        global $PAGE;
+        global $DB, $PAGE;
         $output = $PAGE->get_renderer('core');
-        $result = new attempt_result($item, $attempt, $context);
+        $best = $DB->get_field(
+            'speechpractice_attempts',
+            'MAX(score)',
+            ['itemid' => $item->id, 'userid' => $attempt->userid]
+        );
+        $result = new attempt_result($item, $attempt, $context, $best === null ? null : (float) $best);
+        $data = $result->export_for_template($output);
         return [
             'state' => $attempt->state,
-            'html' => $output->render_from_template('mod_speechpractice/result', $result->export_for_template($output)),
+            'html' => $output->render_from_template('mod_speechpractice/result', $data),
+            'model' => $data['model'] ? $output->render_from_template('mod_speechpractice/model', $data['model']) : '',
             'attemptsleft' => attempt_manager::attempts_left($item, $attempt->userid) ?? -1,
         ];
     }
@@ -70,6 +77,7 @@ class attempt_response {
         return new external_single_structure([
             'state' => new external_value(PARAM_ALPHA, 'pending, scored, failed or rejected'),
             'html' => new external_value(PARAM_RAW, 'The result to show'),
+            'model' => new external_value(PARAM_RAW, 'The model text with marked words, empty for dictation'),
             'attemptsleft' => new external_value(PARAM_INT, 'Attempts left, -1 for unlimited'),
         ]);
     }

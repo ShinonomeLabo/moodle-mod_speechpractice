@@ -34,7 +34,7 @@
         <h4 class="speechpractice-text">{{number}}. {{text}}</h4>
         {{#attempts}}
             <p class="mb-0">{{time}}</p>
-            {{#result}}{{> mod_speechpractice/result}}{{/result}}
+            {{#result}}<div class="speechpractice-card mb-3">{{#model}}<div class="speechpractice-panel">{{> mod_speechpractice/model}}</div>{{/model}}{{> mod_speechpractice/result}}</div>{{/result}}
         {{/attempts}}
         {{^attempts}}<p>{{#str}}noattempts, mod_speechpractice{{/str}}</p>{{/attempts}}
     {{/items}}

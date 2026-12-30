@@ -31,20 +31,20 @@ Feature: Practise listening, dictation and pronunciation
     And I should see "● Record"
     And the microphone hears a tone
     And I press "● Record"
-    And I should see "Recording."
+    And I should see "Recording"
     And I wait "1" seconds
     And I press "■ Stop"
     And I should see "78 points"
-    And I should see "an estimate by AI"
-    And I should see "▲62"
+    And I should see "Estimated by AI"
+    And I should see "▲ 62"
     And I should see "Round your lips."
-    And I press "Play \"window\""
+    And I press "Model: window"
     And I should not see "The speech could not be created"
     And I press "● Record again"
     And I wait "1" seconds
     And I press "■ Stop"
     And I should see "91 points"
-    And I should not see "▲62"
+    And I should not see "▲ 62"
     And I am on the "C1" "grades > User report > View" page logged in as "student1"
     And I should see "91.00"
 
@@ -55,9 +55,9 @@ Feature: Practise listening, dictation and pronunciation
     When I am on the "Airport" "speechpractice activity" page logged in as "student1"
     And I press "I agree and I am 18 or older"
     And the microphone hears a tone
-    And I set the field "Record while the model speech plays (shadowing). Use earphones." to "1"
+    And I set the field "Record while the model speech plays (use earphones)" to "1"
     And I press "● Record"
-    And I should see "Recording."
+    And I should see "Recording"
     And I wait "1" seconds
     And I press "■ Stop"
     Then I should see "78 points"

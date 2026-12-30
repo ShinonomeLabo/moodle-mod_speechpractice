@@ -24,7 +24,7 @@
         "hasitems": true, "haslearners": true,
         "items": [{"number": 1, "type": "Pronunciation", "text": "A window seat."}],
         "learners": [
-            {"name": "Hanako Sato", "url": "#", "grade": "90", "cells": [{"score": "90", "count": 2, "status": ""}]}
+            {"name": "Hanako Sato", "url": "#", "grade": "90", "cells": [{"score": "90", "count": 2, "status": "", "class": ""}]}
         ]
     }
 }}
@@ -34,23 +34,24 @@
 {{#haslearners}}
 <p>{{#str}}reportnote, mod_speechpractice{{/str}}</p>
 <div class="table-responsive">
-    <table class="table">
+    <table class="table speechpractice-table">
         <caption class="visually-hidden sr-only">{{#str}}results, mod_speechpractice{{/str}}</caption>
         <thead>
             <tr>
                 <th scope="col">{{#str}}learner, mod_speechpractice{{/str}}</th>
                 <th scope="col">{{#str}}gradenoun{{/str}}</th>
-                {{#items}}<th scope="col">{{number}}. {{type}}<br><small>{{text}}</small></th>{{/items}}
+                {{#items}}<th scope="col">{{number}}. {{type}}<br><span class="fw-normal">{{text}}</span></th>{{/items}}
             </tr>
         </thead>
         <tbody>
             {{#learners}}
             <tr>
                 <th scope="row"><a href="{{url}}">{{name}}</a></th>
-                <td>{{grade}}</td>
+                <td><strong>{{grade}}</strong></td>
                 {{#cells}}
                 <td>
-                    {{score}} {{status}}
+                    {{#score}}<strong class="speechpractice-best">{{score}}</strong>{{/score}}
+                    {{#status}}<span class="{{class}}">{{status}}</span>{{/status}}
                     {{#count}}<br><small class="text-muted">{{#str}}attemptcount, mod_speechpractice, {{count}}{{/str}}</small>{{/count}}
                 </td>
                 {{/cells}}
@@ -59,5 +60,6 @@
         </tbody>
     </table>
 </div>
+<p class="small">{{#str}}reportexcluded, mod_speechpractice{{/str}}</p>
 {{/haslearners}}
 {{/hasitems}}

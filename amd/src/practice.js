@@ -85,9 +85,33 @@ class Practice {
      * Shows a message. Screen readers announce it.
      *
      * @param {String} text The message.
+     * @param {Boolean} quiet Whether only screen readers need it, because the page shows the same.
      */
-    say(text) {
-        this.find('[data-region="status"]').textContent = text;
+    say(text, quiet = false) {
+        const status = this.find('[data-region="status"]');
+        status.classList.toggle('visually-hidden', quiet);
+        status.textContent = text;
+    }
+
+    /**
+     * Counts down until the recording stops by itself. Screen readers do not announce every second.
+     *
+     * @param {Number} seconds Longest recording.
+     * @returns {Promise<Function>} Ends the countdown.
+     */
+    async countDown(seconds) {
+        const region = this.find('[data-region="countdown"]');
+        const text = await getString('recordcountdown', 'mod_speechpractice', '#');
+        const end = Date.now() + seconds * 1000;
+        const update = () => {
+            region.textContent = text.replace('#', Math.max(0, Math.ceil((end - Date.now()) / 1000)));
+        };
+        update();
+        const timer = setInterval(update, 1000);
+        return () => {
+            clearInterval(timer);
+            region.textContent = '';
+        };
     }
 
     /**
@@ -187,14 +211,19 @@ class Practice {
         } else {
             this.recording = await Recorder.start(seconds);
         }
+        let endCountdown = () => null;
         try {
             button.textContent = await getString('recordstop', 'mod_speechpractice');
             button.disabled = false;
-            this.say(await getString('statusrecording', 'mod_speechpractice', seconds));
+            this.say(await getString('statusrecording', 'mod_speechpractice'));
+            this.root.classList.add('speechpractice-recording');
+            endCountdown = await this.countDown(seconds);
             this.unsent = await this.recording.finished;
         } finally {
             this.recording = null;
             Player.stop();
+            endCountdown();
+            this.root.classList.remove('speechpractice-recording');
             button.disabled = true;
             button.textContent = await getString('recordagain', 'mod_speechpractice');
         }
@@ -268,11 +297,18 @@ class Practice {
      */
     async show(response) {
         Templates.replaceNodeContents(this.find('[data-region="result"]'), response.html, '');
+        if (response.model) {
+            Templates.replaceNodeContents(this.find('[data-region="model"]'), response.model, '');
+        }
+        const dictation = this.find('[data-action="dictation"] button');
+        if (dictation) {
+            dictation.textContent = await getString('dictationagain', 'mod_speechpractice');
+        }
         const left = this.find('[data-region="attemptsleft"]');
         if (left && response.attemptsleft >= 0) {
             left.textContent = response.attemptsleft;
         }
-        this.say(await getString('statussaved', 'mod_speechpractice'));
+        this.say(await getString('statussaved', 'mod_speechpractice'), true);
     }
 
     /**

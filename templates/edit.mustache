@@ -34,14 +34,17 @@
     }
 }}
 <div id="speechpractice-edit" data-reuse="{{#reuse}}1{{/reuse}}">
-    <p><a class="btn btn-primary" href="{{addurl}}">{{#str}}additem, mod_speechpractice{{/str}}</a></p>
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+        <p class="mb-0">{{#hasitems}}{{#str}}itemorder, mod_speechpractice{{/str}}{{/hasitems}}</p>
+        <a class="btn btn-primary speechpractice-button" href="{{addurl}}">+ {{#str}}additem, mod_speechpractice{{/str}}</a>
+    </div>
     <p class="text-danger" role="alert" data-region="speech-message"></p>
     {{^hasitems}}
         <p>{{#str}}noitems, mod_speechpractice{{/str}}</p>
     {{/hasitems}}
     {{#hasitems}}
     <div class="table-responsive">
-        <table class="table">
+        <table class="table speechpractice-table">
             <caption class="visually-hidden sr-only">{{#str}}items, mod_speechpractice{{/str}}</caption>
             <thead>
                 <tr>
@@ -63,10 +66,10 @@
                     </td>
                     <td>{{language}}<br>{{voice}}</td>
                     <td>
-                        <button type="button" class="btn btn-secondary btn-sm" data-action="play-speech"
+                        <button type="button" class="btn btn-outline-primary speechpractice-button" data-action="play-speech"
                             data-item="{{id}}" data-count="{{count}}" aria-pressed="false"
                             aria-label="{{#str}}previewitem, mod_speechpractice, {{number}}{{/str}}">
-                            {{#str}}preview, mod_speechpractice{{/str}}
+                            ▶ {{#str}}preview, mod_speechpractice{{/str}}
                         </button>
                         <a class="btn btn-link btn-sm" href="{{editurl}}"
                             aria-label="{{#str}}edititem, mod_speechpractice, {{number}}{{/str}}">{{#str}}edit{{/str}}</a>

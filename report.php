@@ -62,7 +62,8 @@ if ($userid) {
             'text' => segment_parser::plain($item->content),
             'attempts' => array_values(array_map(fn(stdClass $attempt): array => [
                 'time' => userdate($attempt->timecreated),
-                'result' => (new attempt_result($item, $attempt, $context))->export_for_template($OUTPUT),
+                'result' => ['showanswer' => true]
+                    + (new attempt_result($item, $attempt, $context))->export_for_template($OUTPUT),
             ], $attempts)),
         ];
     }

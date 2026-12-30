@@ -91,10 +91,10 @@ final class report_page_test extends \advanced_testcase {
         $this->assertEquals(2, $rows['Done X']['cells'][1]['count']);
         $this->assertSame('45', $rows['Done X']['grade']);
         $this->assertSame(get_string('statusdeclined', 'mod_speechpractice'), $rows['Declined X']['cells'][1]['status']);
-        $this->assertSame('80', $rows['Declined X']['grade']);
         $this->assertSame(get_string('statuswaiting', 'mod_speechpractice'), $rows['Waiting X']['cells'][1]['status']);
-        $this->assertSame('-', $rows['Absent X']['grade']);
-        $this->assertSame('-', $rows['Absent X']['cells'][0]['status']);
+        $this->assertSame('80', $rows['Declined X']['grade']);
+        $this->assertSame(get_string('noattempts', 'mod_speechpractice'), $rows['Absent X']['grade']);
+        $this->assertSame(get_string('noattempts', 'mod_speechpractice'), $rows['Absent X']['cells'][0]['status']);
     }
 
     public function test_teacher_only_sees_their_groups(): void {

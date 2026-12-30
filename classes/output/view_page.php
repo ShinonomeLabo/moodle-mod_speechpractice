@@ -23,7 +23,6 @@ use mod_speechpractice\local\attempt_manager;
 use mod_speechpractice\local\consent;
 use mod_speechpractice\local\item_manager;
 use mod_speechpractice\local\speechcloud\speech_source;
-use mod_speechpractice\local\text\segment_parser;
 
 /**
  * The learner's page with one item.
@@ -116,12 +115,17 @@ class view_page implements renderable, templatable {
         $granted = consent::get($this->instance->id, $this->userid);
         $days = (int) get_config('mod_speechpractice', 'retentiondays');
 
+        $model = attempt_result::model($item);
+        $best = $scores ? (float) max($scores) : null;
+        $result = $attempts
+            ? (new attempt_result($item, $attempts[0], $this->context, $best))->export_for_template($output) : null;
+
         return [
             'id' => $item->id,
             'type' => get_string('type' . $item->type, 'mod_speechpractice'),
             // The text of a dictation is the answer, so it only appears in the result.
-            'text' => $dictation ? '' : segment_parser::plain($item->content),
-            'lang' => str_replace('_', '-', $item->lang === 'en_uk' ? 'en_gb' : $item->lang),
+            'model' => $dictation ? null : ($result['model'] ?? $model),
+            'lang' => $model['lang'],
             'hint' => $item->hint,
             'count' => speech_source::count($item),
             'notice' => $item->type === item_manager::TYPE_LISTEN ? '' : $notice,
@@ -134,10 +138,9 @@ class view_page implements renderable, templatable {
                 : get_string('consentnoretention', 'mod_speechpractice'),
             'limited' => $left !== null,
             'attemptsleft' => $left,
-            'hasbest' => (bool) $scores,
-            'best' => $scores ? format_float(max($scores), 0) : '',
-            'result' => $attempts
-                ? (new attempt_result($item, $attempts[0], $this->context))->export_for_template($output) : null,
+            'answered' => (bool) $attempts,
+            'answer' => $attempts[0]->response ?? '',
+            'result' => $result,
         ];
     }
 }

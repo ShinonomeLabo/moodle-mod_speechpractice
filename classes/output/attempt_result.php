@@ -21,6 +21,7 @@ use core\output\renderer_base;
 use core\output\templatable;
 use mod_speechpractice\local\attempt_manager;
 use mod_speechpractice\local\item_manager;
+use mod_speechpractice\local\text\segment_parser;
 
 /**
  * The outcome of one attempt.
@@ -39,6 +40,7 @@ class attempt_result implements renderable, templatable {
      * @param \stdClass $item Item record.
      * @param \stdClass $attempt Attempt record.
      * @param \context_module $context Activity context.
+     * @param float|null $best Best score to show, if any.
      */
     public function __construct(
         /** @var \stdClass Item record. */
@@ -47,6 +49,8 @@ class attempt_result implements renderable, templatable {
         private readonly \stdClass $attempt,
         /** @var \context_module Activity context. */
         private readonly \context_module $context,
+        /** @var float|null Best score to show, if any. */
+        private readonly ?float $best = null,
     ) {
     }
 
@@ -78,8 +82,10 @@ class attempt_result implements renderable, templatable {
             'message' => $message,
             'canassess' => $waiting && $recording,
             'comment' => $scored ? ($details['comment'] ?? '') : '',
-            'haswords' => (bool) $words,
-            'words' => $words,
+            'hasbest' => $this->best !== null,
+            'best' => format_float($this->best ?? 0, 0),
+            'model' => $pronunciation ? self::model($this->item, $words) : null,
+            'hasweakwords' => (bool) array_filter(array_column($words, 'weak')),
             'weakwords' => array_values(array_filter($words, fn(array $word): bool => $word['weak'])),
             'dictation' => !$pronunciation,
             'answer' => $attempt->response ?? '',
@@ -97,6 +103,37 @@ class attempt_result implements renderable, templatable {
                 '/',
                 $recording->get_filename()
             )->out(false) : '',
+        ];
+    }
+
+    /**
+     * Prepares the model text, with the weak words set apart.
+     *
+     * @param \stdClass $item Item record.
+     * @param array[] $words Words prepared by word(), in the order of the text.
+     * @return array
+     */
+    public static function model(\stdClass $item, array $words = []): array {
+        $text = segment_parser::plain($item->content);
+        $parts = [];
+        $written = 0;
+        $searched = 0;
+        foreach ($words as $word) {
+            $position = strpos($text, $word['text'], $searched);
+            if ($position === false) {
+                continue;
+            }
+            $searched = $position + strlen($word['text']);
+            if ($word['weak']) {
+                $parts[] = ['text' => substr($text, $written, $position - $written), 'weak' => false];
+                $parts[] = $word;
+                $written = $searched;
+            }
+        }
+        $parts[] = ['text' => substr($text, $written), 'weak' => false];
+        return [
+            'lang' => str_replace('_', '-', $item->lang === 'en_uk' ? 'en_gb' : $item->lang),
+            'parts' => $parts,
         ];
     }
 

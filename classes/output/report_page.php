@@ -96,7 +96,9 @@ class report_page implements renderable, templatable {
                         '/mod/speechpractice/report.php',
                         ['cmid' => $this->cm->id, 'userid' => $user->id]
                     ))->out(false),
-                    'grade' => $grade === null ? '-' : format_float($grade, 1, true, true),
+                    'grade' => $grade === null
+                        ? get_string('noattempts', 'mod_speechpractice')
+                        : format_float($grade, 1, true, true),
                     'cells' => array_map(
                         fn(\stdClass $item): array => $this->cell(
                             $item,
@@ -129,11 +131,14 @@ class report_page implements renderable, templatable {
      * @return array
      */
     private function cell(\stdClass $item, ?\stdClass $summary, bool $declined): array {
-        $status = '-';
+        $status = get_string('noattempts', 'mod_speechpractice');
+        $class = 'speechpractice-none';
         if ($declined && $item->type === item_manager::TYPE_PRONUNCIATION) {
             $status = get_string('statusdeclined', 'mod_speechpractice');
+            $class = 'speechpractice-chip';
         } else if ($summary && $summary->waiting) {
             $status = get_string('statuswaiting', 'mod_speechpractice');
+            $class = 'speechpractice-chip speechpractice-chip-waiting';
         } else if ($summary && $summary->best !== null) {
             $status = '';
         }
@@ -141,6 +146,7 @@ class report_page implements renderable, templatable {
             'score' => $summary && $summary->best !== null ? format_float($summary->best, 0) : '',
             'count' => $summary->attempts ?? 0,
             'status' => $status,
+            'class' => $class,
         ];
     }
 

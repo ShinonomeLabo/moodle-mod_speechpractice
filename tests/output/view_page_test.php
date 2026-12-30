@@ -89,6 +89,7 @@ final class view_page_test extends \advanced_testcase {
         $html = $this->render();
         $this->assertStringContainsString('Window seat.', $html);
         $this->assertStringContainsString('dow seat', $html);
+        $this->assertMatchesRegularExpression('~<textarea[^>]*>Win</textarea>~', $html);
     }
 
     public function test_consent_is_asked_before_recording(): void {
@@ -148,9 +149,11 @@ final class view_page_test extends \advanced_testcase {
         ]);
         $html = $this->render();
         $this->assertStringContainsString(get_string('aiestimate', 'mod_speechpractice'), $html);
-        $this->assertStringContainsString('▲62', $html);
-        $this->assertStringNotContainsString('▲95', $html);
+        $this->assertStringContainsString('▲ 62', $html);
+        $this->assertStringNotContainsString('▲ 95', $html);
         $this->assertStringContainsString('Round your lips.', $html);
+        // The model text keeps its punctuation around the marked word.
+        $this->assertMatchesRegularExpression('~Window</span><span[^>]*>▲ 62</span></span> seat\.</p>~', $html);
         $this->assertStringContainsString('data-word="0"', $html);
         $this->assertStringNotContainsString('<b>job</b>', $html);
     }
