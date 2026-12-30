@@ -1,0 +1,113 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_speechpractice/view
+
+    The learner's page with one item.
+
+    Example context (json):
+    {
+        "instanceid": 1, "reuse": false, "maxseconds": 60, "hasitem": true, "editurl": "", "position": "3 / 10",
+        "previousurl": "#", "nexturl": "#",
+        "item": {
+            "id": 2, "type": "Pronunciation", "text": "I'd like a window seat, please.", "lang": "en-us", "hint": "",
+            "count": 1, "notice": "", "candictate": false, "askconsent": false, "declined": false, "canrecord": true,
+            "retention": "", "limited": true, "attemptsleft": 2, "hasbest": true, "best": "78", "result": null
+        }
+    }
+}}
+<div id="speechpractice-view" data-instance="{{instanceid}}" data-reuse="{{#reuse}}1{{/reuse}}" data-maxseconds="{{maxseconds}}">
+    {{#editurl}}<p><a class="btn btn-secondary" href="{{editurl}}">{{#str}}edititems, mod_speechpractice{{/str}}</a></p>{{/editurl}}
+    {{^hasitem}}<p>{{#str}}noitems, mod_speechpractice{{/str}}</p>{{/hasitem}}
+    {{#hasitem}}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span>{{item.type}}</span>
+        <span><span class="visually-hidden sr-only">{{#str}}itemposition, mod_speechpractice{{/str}}</span> {{position}}</span>
+    </div>
+    {{#item}}
+    <div data-region="item" data-item="{{id}}">
+        {{#text}}<p class="speechpractice-text speechpractice-model" lang="{{lang}}">{{text}}</p>{{/text}}
+        {{#hint}}<p class="text-muted">{{hint}}</p>{{/hint}}
+        <p>
+            <button type="button" class="btn btn-secondary" data-action="play-speech" data-item="{{id}}" data-count="{{count}}"
+                aria-pressed="false">▶ {{#str}}playmodel, mod_speechpractice{{/str}}</button>
+            <button type="button" class="btn btn-secondary" data-action="play-speech" data-item="{{id}}" data-count="{{count}}"
+                data-slow="1" aria-pressed="false">▶ {{#str}}playslow, mod_speechpractice{{/str}}</button>
+        </p>
+        <p class="text-danger" role="alert" data-region="speech-message"></p>
+
+        {{#notice}}<div class="alert alert-info">{{notice}}</div>{{/notice}}
+
+        {{#candictate}}
+            <form data-action="dictation">
+                <label for="speechpractice-answer">{{#str}}dictationlabel, mod_speechpractice{{/str}}</label>
+                <textarea id="speechpractice-answer" class="form-control mb-2" rows="3" maxlength="1000" lang="{{lang}}"
+                    autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+                <button type="submit" class="btn btn-primary">{{#str}}dictationsubmit, mod_speechpractice{{/str}}</button>
+            </form>
+        {{/candictate}}
+
+        {{#askconsent}}
+            <div class="alert alert-warning">
+                <h4>{{#str}}consentheading, mod_speechpractice{{/str}}</h4>
+                <p>{{#str}}consenttext, mod_speechpractice{{/str}}</p>
+                <p>{{retention}}</p>
+                <p>{{#str}}consentdecline, mod_speechpractice{{/str}}</p>
+                <button type="button" class="btn btn-primary" data-action="consent" data-granted="1">{{#str}}consentyes, mod_speechpractice{{/str}}</button>
+                <button type="button" class="btn btn-secondary" data-action="consent" data-granted="0">{{#str}}consentno, mod_speechpractice{{/str}}</button>
+            </div>
+        {{/askconsent}}
+        {{#declined}}
+            <div class="alert alert-info">
+                <p>{{#str}}consentdeclined, mod_speechpractice{{/str}}</p>
+                <p>{{#str}}consenttext, mod_speechpractice{{/str}}</p>
+                <p>{{retention}}</p>
+                <button type="button" class="btn btn-secondary" data-action="consent" data-granted="1">{{#str}}consentyes, mod_speechpractice{{/str}}</button>
+            </div>
+        {{/declined}}
+        {{#canrecord}}
+            <div data-region="recorder">
+                <button type="button" class="btn btn-primary" data-action="record">{{#str}}record, mod_speechpractice{{/str}}</button>
+                <button type="button" class="btn btn-secondary" data-action="resend" hidden>{{#str}}resend, mod_speechpractice{{/str}}</button>
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" id="speechpractice-shadow" data-region="shadow">
+                    <label class="form-check-label" for="speechpractice-shadow">{{#str}}shadowing, mod_speechpractice{{/str}}</label>
+                </div>
+            </div>
+        {{/canrecord}}
+        <p class="mt-2" aria-live="polite" data-region="status"></p>
+        {{#limited}}
+            <p class="text-muted">{{#str}}attemptsleft, mod_speechpractice{{/str}} <span data-region="attemptsleft">{{attemptsleft}}</span></p>
+        {{/limited}}
+        {{#hasbest}}<p class="text-muted">{{#str}}bestscore, mod_speechpractice, {{best}}{{/str}}</p>{{/hasbest}}
+        <div data-region="result">{{#result}}{{> mod_speechpractice/result}}{{/result}}</div>
+        {{#canrecord}}
+            <p><button type="button" class="btn btn-link btn-sm p-0" data-action="consent" data-granted="0">{{#str}}consentwithdraw, mod_speechpractice{{/str}}</button></p>
+        {{/canrecord}}
+    </div>
+    {{/item}}
+    <nav class="d-flex justify-content-between mt-4" aria-label="{{#str}}items, mod_speechpractice{{/str}}">
+        <span>{{#previousurl}}<a class="btn btn-outline-secondary" href="{{previousurl}}">{{#str}}previousitem, mod_speechpractice{{/str}}</a>{{/previousurl}}</span>
+        <span>{{#nexturl}}<a class="btn btn-outline-secondary" href="{{nexturl}}">{{#str}}nextitem, mod_speechpractice{{/str}}</a>{{/nexturl}}</span>
+    </nav>
+    {{/hasitem}}
+</div>
+{{#hasitem}}
+{{#js}}
+require(['mod_speechpractice/practice'], (practice) => practice.init('#speechpractice-view'));
+{{/js}}
+{{/hasitem}}

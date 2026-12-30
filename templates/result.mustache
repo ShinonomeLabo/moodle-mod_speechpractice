@@ -1,0 +1,86 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_speechpractice/result
+
+    The outcome of one attempt.
+
+    Example context (json):
+    {
+        "attemptid": 5, "itemid": 2, "scored": true, "score": "78", "estimate": true, "message": "", "canassess": false,
+        "comment": "Clear and easy to follow.", "haswords": true,
+        "words": [
+            {"text": "window", "index": 0, "score": "62", "weak": true, "missing": false},
+            {"text": "seat", "index": 1, "score": "95", "weak": false, "missing": false}
+        ],
+        "weakwords": [
+            {"text": "window", "index": 0, "sounds": [{"expected": "w", "heard": "v", "tip": "Round your lips."}]}
+        ],
+        "dictation": false, "answer": "", "expected": "", "diff": [], "recordingurl": "#"
+    }
+}}
+<div class="card mt-3 mb-3" data-attempt="{{attemptid}}">
+    <div class="card-body">
+        {{#scored}}
+            <p class="h4">
+                {{#str}}scorepoints, mod_speechpractice, {{score}}{{/str}}
+                {{#estimate}}<small class="text-muted">{{#str}}aiestimate, mod_speechpractice{{/str}}</small>{{/estimate}}
+            </p>
+        {{/scored}}
+        {{#message}}<p>{{message}}</p>{{/message}}
+        {{#comment}}<p>{{comment}}</p>{{/comment}}
+        {{#haswords}}
+            <ul class="speechpractice-words list-unstyled d-flex flex-wrap">
+                {{#words}}
+                    <li class="speechpractice-word{{#weak}} speechpractice-weak{{/weak}}">
+                        <span class="d-block">{{text}}</span>
+                        {{#weak}}<span class="d-block small">▲{{score}}{{#missing}} {{#str}}wordmissing, mod_speechpractice{{/str}}{{/missing}}</span>{{/weak}}
+                    </li>
+                {{/words}}
+            </ul>
+        {{/haswords}}
+        {{#weakwords}}
+            <div class="mb-3">
+                <strong>{{text}}</strong>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="play-speech" data-item="{{itemid}}"
+                    data-word="{{index}}" aria-pressed="false">{{#str}}playword, mod_speechpractice, {{text}}{{/str}}</button>
+                {{#sounds.0}}<ul>{{/sounds.0}}
+                {{#sounds}}
+                    <li>{{#str}}soundheard, mod_speechpractice, {"expected": {{#quote}}{{expected}}{{/quote}}, "heard": {{#quote}}{{heard}}{{/quote}} }{{/str}} {{tip}}</li>
+                {{/sounds}}
+                {{#sounds.0}}</ul>{{/sounds.0}}
+            </div>
+        {{/weakwords}}
+        {{#dictation}}
+            <dl>
+                <dt>{{#str}}youranswer, mod_speechpractice{{/str}}</dt>
+                <dd>{{answer}}</dd>
+                <dt>{{#str}}modelanswer, mod_speechpractice{{/str}}</dt>
+                <dd>{{expected}}</dd>
+                <dt>{{#str}}comparison, mod_speechpractice{{/str}}</dt>
+                <dd>{{#diff}}{{#missing}}<ins><span class="visually-hidden sr-only">{{#str}}diffmissing, mod_speechpractice{{/str}}</span>{{text}}</ins>{{/missing}}{{#extra}}<del><span class="visually-hidden sr-only">{{#str}}diffextra, mod_speechpractice{{/str}}</span>{{text}}</del>{{/extra}}{{^missing}}{{^extra}}{{text}}{{/extra}}{{/missing}}{{/diff}}</dd>
+            </dl>
+        {{/dictation}}
+        {{#recordingurl}}
+            <button type="button" class="btn btn-secondary" data-action="play-recording" data-url="{{recordingurl}}"
+                aria-pressed="false">{{#str}}playrecording, mod_speechpractice{{/str}}</button>
+        {{/recordingurl}}
+        {{#canassess}}
+            <button type="button" class="btn btn-primary" data-action="assess">{{#str}}assessagain, mod_speechpractice{{/str}}</button>
+        {{/canassess}}
+    </div>
+</div>

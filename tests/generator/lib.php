@@ -46,6 +46,17 @@ class mod_speechpractice_generator extends testing_module_generator {
     }
 
     /**
+     * Fills in the site settings that pronunciation scoring needs.
+     */
+    public function enable_scoring(): void {
+        set_config('adultsonly', 1, 'mod_speechpractice');
+        set_config('gatewayurl', 'https://gateway.example.com/v1/a/b', 'mod_speechpractice');
+        foreach (['gatewaytoken', 'geminikey', 'geminimodel'] as $name) {
+            set_config($name, 'test', 'mod_speechpractice');
+        }
+    }
+
+    /**
      * Creates an item.
      *
      * @param array $data Needs speechpracticeid.

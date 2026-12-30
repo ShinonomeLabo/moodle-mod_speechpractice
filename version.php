@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_speechpractice';
-$plugin->version   = 2026123100;
+$plugin->version   = 2026123101;
 $plugin->requires  = 2025041400;
 $plugin->supported = [500, 503];
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '0.1.0-beta1 (Build: 2026123100)';
+$plugin->release   = '0.1.0-beta1 (Build: 2026123101)';

@@ -25,6 +25,7 @@
 require(__DIR__ . '/../../config.php');
 
 $id = required_param('id', PARAM_INT);
+$number = optional_param('n', 1, PARAM_INT);
 [$course, $cm] = get_course_and_cm_from_cmid($id, 'speechpractice');
 require_login($course, true, $cm);
 $context = context_module::instance($cm->id);
@@ -41,9 +42,12 @@ $event->trigger();
 $completion = new completion_info($course);
 $completion->set_module_viewed($cm);
 
-$PAGE->set_url('/mod/speechpractice/view.php', ['id' => $cm->id]);
+$PAGE->set_url('/mod/speechpractice/view.php', ['id' => $cm->id, 'n' => $number]);
 $PAGE->set_title($course->shortname . ': ' . format_string($instance->name));
 $PAGE->set_heading(format_string($course->fullname));
 
+$page = new \mod_speechpractice\output\view_page($instance, $cm, $context, $USER->id, $number);
+
 echo $OUTPUT->header();
+echo $OUTPUT->render_from_template('mod_speechpractice/view', $page->export_for_template($OUTPUT));
 echo $OUTPUT->footer();

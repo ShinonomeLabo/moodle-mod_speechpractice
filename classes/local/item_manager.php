@@ -192,6 +192,7 @@ class item_manager {
         $DB->delete_records('speechpractice_items', ['id' => $id]);
         $this->renumber(array_column($this->all(), 'id'));
         $transaction->allow_commit();
+        $this->update_grades();
     }
 
     /**
@@ -230,7 +231,17 @@ class item_manager {
         array_splice($ids, $place - 1, 0, [$id]);
         $this->renumber($ids);
         $transaction->allow_commit();
+        $this->update_grades();
         return $this->get($id);
+    }
+
+    /**
+     * Recalculates grades, because the number of items has changed.
+     */
+    private function update_grades(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/mod/speechpractice/lib.php');
+        speechpractice_update_grades($this->instance);
     }
 
     /**

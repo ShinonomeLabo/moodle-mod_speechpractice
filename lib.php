@@ -151,3 +151,69 @@ function speechpractice_extend_settings_navigation(settings_navigation $settings
         }
     }
 }
+
+/**
+ * Updates grades in the gradebook.
+ *
+ * @param stdClass $instance The activity.
+ * @param int $userid One learner, or 0 for everybody who has answered.
+ * @param bool $nullifnone Not used, because a learner without a grade always gets an empty one.
+ */
+function speechpractice_update_grades(stdClass $instance, $userid = 0, $nullifnone = true): void {
+    global $DB;
+    if ($instance->grade <= 0) {
+        speechpractice_grade_item_update($instance);
+        return;
+    }
+    $userids = $userid ? [$userid] : $DB->get_fieldset_sql(
+        'SELECT DISTINCT a.userid
+           FROM {speechpractice_attempts} a
+           JOIN {speechpractice_items} i ON i.id = a.itemid
+          WHERE i.speechpracticeid = ?',
+        [$instance->id]
+    );
+    $grades = [];
+    foreach ($userids as $id) {
+        $grades[$id] = (object) [
+            'userid' => $id,
+            'rawgrade' => \mod_speechpractice\local\grading::calculate($instance, $id),
+        ];
+    }
+    speechpractice_grade_item_update($instance, $grades ?: null);
+}
+
+/**
+ * Serves recordings to the learner who made them and to teachers who may see results.
+ *
+ * @param stdClass $course Course.
+ * @param stdClass $cm Course module.
+ * @param context $context Context.
+ * @param string $filearea File area.
+ * @param array $args Attempt id and file name.
+ * @param bool $forcedownload Whether to download.
+ * @param array $options More options.
+ * @return bool False when there is no such file.
+ */
+function speechpractice_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []): bool {
+    global $DB, $USER;
+    if ($context->contextlevel != CONTEXT_MODULE || $filearea !== 'recording') {
+        return false;
+    }
+    require_login($course, false, $cm);
+    $attempt = $DB->get_record('speechpractice_attempts', ['id' => (int) array_shift($args)]);
+    if (!$attempt || !\mod_speechpractice\local\access::can_see_attempt($attempt, $cm, $context, $USER->id)) {
+        return false;
+    }
+    $file = get_file_storage()->get_file(
+        $context->id,
+        'mod_speechpractice',
+        'recording',
+        $attempt->id,
+        '/',
+        (string) array_shift($args)
+    );
+    if (!$file || $file->is_directory()) {
+        return false;
+    }
+    send_stored_file($file, 0, 0, $forcedownload, $options + ['cacheability' => 'private']);
+}

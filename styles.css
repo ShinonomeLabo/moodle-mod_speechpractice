@@ -1,0 +1,16 @@
+.path-mod-speechpractice .speechpractice-model {
+    font-size: 1.5rem;
+}
+
+.path-mod-speechpractice .speechpractice-text {
+    white-space: pre-line;
+}
+
+.path-mod-speechpractice .speechpractice-word {
+    margin: 0 0.75rem 0.5rem 0;
+    text-align: center;
+}
+
+.path-mod-speechpractice .speechpractice-weak > :first-child {
+    border-bottom: 3px solid #b45309;
+}
