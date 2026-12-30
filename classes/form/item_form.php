@@ -126,7 +126,7 @@ class item_form extends \moodleform {
             $errors[$field] = get_string($key, 'mod_speechpractice', item_manager::MAX_LENGTH[$item->type] ?? null);
         }
         if (!$errors && $unknown = voices::unknown($item->content, $this->_customdata['voices'])) {
-            $errors['content'] = get_string('errorunknownvoice', 'mod_speechpractice', implode(', ', $unknown));
+            $errors['content'] = get_string('errorunknownvoice', 'mod_speechpractice', s(implode(', ', $unknown)));
         }
         return $errors;
     }
