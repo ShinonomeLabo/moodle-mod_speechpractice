@@ -126,3 +126,28 @@ function speechpractice_grade_item_update(stdClass $instance, $grades = null): i
     }
     return grade_update('mod/speechpractice', $instance->course, 'mod', 'speechpractice', $instance->id, 0, $grades, $item);
 }
+
+/**
+ * Adds the teacher's pages to the activity menu.
+ *
+ * @param settings_navigation $settings Settings navigation.
+ * @param navigation_node $node The activity's node.
+ */
+function speechpractice_extend_settings_navigation(settings_navigation $settings, navigation_node $node): void {
+    $cm = $settings->get_page()->cm;
+    $pages = [
+        'edititems' => ['/mod/speechpractice/edit.php', 'mod/speechpractice:manageitems'],
+        'results' => ['/mod/speechpractice/report.php', 'mod/speechpractice:viewreports'],
+    ];
+    foreach ($pages as $key => [$path, $capability]) {
+        if (has_capability($capability, $cm->context)) {
+            $node->add(
+                get_string($key, 'mod_speechpractice'),
+                new moodle_url($path, ['cmid' => $cm->id]),
+                navigation_node::TYPE_SETTING,
+                null,
+                'speechpractice' . $key
+            );
+        }
+    }
+}

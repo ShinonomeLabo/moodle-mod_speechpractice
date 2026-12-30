@@ -1,0 +1,91 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_speechpractice/edit
+
+    The list of items for teachers.
+
+    Example context (json):
+    {
+        "reuse": false,
+        "addurl": "#",
+        "hasitems": true,
+        "items": [
+            {
+                "id": 1, "number": 1, "type": "Pronunciation", "text": "A window seat.", "hint": "",
+                "voice": "Kayla", "language": "English (United States)", "count": 1,
+                "editurl": "#", "duplicateurl": "#", "deleteurl": "#", "upurl": "", "downurl": "#"
+            }
+        ]
+    }
+}}
+<div id="speechpractice-edit" data-reuse="{{#reuse}}1{{/reuse}}">
+    <p><a class="btn btn-primary" href="{{addurl}}">{{#str}}additem, mod_speechpractice{{/str}}</a></p>
+    <p class="text-danger" role="alert" data-region="speech-message"></p>
+    {{^hasitems}}
+        <p>{{#str}}noitems, mod_speechpractice{{/str}}</p>
+    {{/hasitems}}
+    {{#hasitems}}
+    <div class="table-responsive">
+        <table class="table">
+            <caption class="visually-hidden sr-only">{{#str}}items, mod_speechpractice{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">{{#str}}type, mod_speechpractice{{/str}}</th>
+                    <th scope="col">{{#str}}content, mod_speechpractice{{/str}}</th>
+                    <th scope="col">{{#str}}voice, mod_speechpractice{{/str}}</th>
+                    <th scope="col">{{#str}}actions{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#items}}
+                <tr>
+                    <td>{{number}}</td>
+                    <td>{{type}}</td>
+                    <td>
+                        <span class="speechpractice-text">{{text}}</span>
+                        {{#hint}}<br><small class="text-muted">{{hint}}</small>{{/hint}}
+                    </td>
+                    <td>{{language}}<br>{{voice}}</td>
+                    <td>
+                        <button type="button" class="btn btn-secondary btn-sm" data-action="play-speech"
+                            data-item="{{id}}" data-count="{{count}}" aria-pressed="false"
+                            aria-label="{{#str}}previewitem, mod_speechpractice, {{number}}{{/str}}">
+                            {{#str}}preview, mod_speechpractice{{/str}}
+                        </button>
+                        <a class="btn btn-link btn-sm" href="{{editurl}}"
+                            aria-label="{{#str}}edititem, mod_speechpractice, {{number}}{{/str}}">{{#str}}edit{{/str}}</a>
+                        <a class="btn btn-link btn-sm" href="{{duplicateurl}}"
+                            aria-label="{{#str}}duplicateitem, mod_speechpractice, {{number}}{{/str}}">{{#str}}duplicate{{/str}}</a>
+                        {{#upurl}}<a class="btn btn-link btn-sm" href="{{upurl}}"
+                            aria-label="{{#str}}moveitemup, mod_speechpractice, {{number}}{{/str}}">{{#str}}up{{/str}}</a>{{/upurl}}
+                        {{#downurl}}<a class="btn btn-link btn-sm" href="{{downurl}}"
+                            aria-label="{{#str}}moveitemdown, mod_speechpractice, {{number}}{{/str}}">{{#str}}down{{/str}}</a>{{/downurl}}
+                        <a class="btn btn-link btn-sm text-danger" href="{{deleteurl}}"
+                            aria-label="{{#str}}deleteitem, mod_speechpractice, {{number}}{{/str}}">{{#str}}delete{{/str}}</a>
+                    </td>
+                </tr>
+                {{/items}}
+            </tbody>
+        </table>
+    </div>
+    {{/hasitems}}
+</div>
+{{#js}}
+require(['mod_speechpractice/player'], (player) => player.init('#speechpractice-edit'));
+{{/js}}
