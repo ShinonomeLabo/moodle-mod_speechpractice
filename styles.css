@@ -1,4 +1,5 @@
 .path-mod-speechpractice .speechpractice-card {
+    background: #fff;
     border: 1px solid #ced4da;
     border-radius: 12px;
     overflow: hidden;
@@ -40,6 +41,10 @@
     color: #8a4b00;
     font-size: 1rem;
     font-weight: 700;
+}
+
+.path-mod-speechpractice .speechpractice-weak > .speechpractice-weak-score {
+    display: block;
 }
 
 .path-mod-speechpractice .speechpractice-buttons {
@@ -172,10 +177,12 @@
 .path-mod-speechpractice .speechpractice-move {
     align-items: center;
     display: inline-flex;
+    gap: 0.25rem;
     min-height: 44px;
 }
 
 .path-mod-speechpractice .speechpractice-table {
+    background: #fff;
     border: 1px solid #ced4da;
     border-collapse: separate;
     border-radius: 12px;
