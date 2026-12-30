@@ -105,7 +105,29 @@ jobs:
           ini-values: max_input_vars=5000
           coverage: none
       - *initialise
-      - *install
+      - name: Install Moodle
+        if: ${{ matrix.php != '8.5' || matrix.moodle == 'MOODLE_503_STABLE' }}
+        run: moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
+      # Moodle 5.0 to 5.2 do not officially support PHP 8.5: their lock files cap the PHP version and
+      # core itself raises deprecation notices, which moodle-plugin-ci treats as a failed installation.
+      # Tolerate exactly those two things, so that the plugin's own tests still run in full.
+      - name: Install Moodle (PHP newer than this Moodle supports)
+        if: ${{ matrix.php == '8.5' && matrix.moodle != 'MOODLE_503_STABLE' }}
+        env:
+          COMPOSER_IGNORE_PLATFORM_REQ: php+
+        run: |
+          set -o pipefail
+          moodle-plugin-ci install --no-init --plugin ./plugin --db-host=127.0.0.1
+          cd moodle
+          util=admin/tool/phpunit/cli/util.php
+          if [ -d public ]; then util="public/$util"; fi
+          for action in --install --buildconfig --buildcomponentconfigs; do
+            php -d log_errors=1 -d error_log= "$util" "$action" 2>&1 | tee -a "$RUNNER_TEMP/init.log"
+          done
+          if grep -E 'PHP (Deprecated|Warning|Notice|Fatal error|Parse error)' "$RUNNER_TEMP/init.log" | grep 'mod/speechpractice/'; then
+            echo '::error::The plugin itself raises PHP messages on this PHP version.'
+            exit 1
+          fi
       - name: PHPUnit
         run: moodle-plugin-ci phpunit --fail-on-warning
 
