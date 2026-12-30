@@ -66,6 +66,6 @@ if ($ADMIN->fulltree) {
     $settings->add($string('gatewayurl', '', PARAM_URL));
     $settings->add($secret('gatewaytoken'));
     $settings->add($secret('geminikey'));
-    $settings->add($string('geminimodel', '', PARAM_TEXT));
+    $settings->add($string('geminimodel', 'gemini-helium', PARAM_TEXT));
     $settings->add($number('retentiondays', 180));
 }
