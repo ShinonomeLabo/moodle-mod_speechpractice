@@ -64,4 +64,28 @@ final class lib_test extends \advanced_testcase {
         $this->assertTrue(plugin_supports('mod', 'speechpractice', FEATURE_COMPLETION_TRACKS_VIEWS));
         $this->assertSame(MOD_PURPOSE_ASSESSMENT, plugin_supports('mod', 'speechpractice', FEATURE_MOD_PURPOSE));
     }
+
+    public function test_course_reset_removes_answers_and_keeps_items(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_speechpractice');
+        $course = $this->getDataGenerator()->create_course();
+        $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $instance = $generator->create_instance(['course' => $course->id, 'duedate' => 1000000]);
+        $item = $generator->create_item(['speechpracticeid' => $instance->id, 'type' => 'dictation']);
+        $generator->create_attempt(['itemid' => $item->id, 'userid' => $user->id, 'score' => 50]);
+        speechpractice_update_grades($instance);
+
+        reset_course_userdata((object) [
+            'id' => $course->id, 'courseid' => $course->id, 'reset_speechpractice' => 1,
+            'timeshift' => DAYSECS, 'reset_start_date' => 1, 'reset_start_date_old' => 1,
+        ]);
+
+        $this->assertSame(0, $DB->count_records('speechpractice_attempts'));
+        $this->assertSame(1, $DB->count_records('speechpractice_items'));
+        $grades = grade_get_grades($course->id, 'mod', 'speechpractice', $instance->id, $user->id);
+        $this->assertNull($grades->items[0]->grades[$user->id]->grade);
+    }
 }

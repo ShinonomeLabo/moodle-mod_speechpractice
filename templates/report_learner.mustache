@@ -1,0 +1,44 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_speechpractice/report_learner
+
+    Everything one learner did, for teachers.
+
+    Example context (json):
+    {
+        "name": "Hanako Sato", "backurl": "#", "reuse": false,
+        "items": [{"number": 1, "text": "A window seat.", "attempts": [{"time": "1 January 2027, 10:00 AM", "result": null}]}]
+    }
+}}
+<div id="speechpractice-report" data-reuse="{{#reuse}}1{{/reuse}}">
+    <p><a href="{{backurl}}">{{#str}}backtoresults, mod_speechpractice{{/str}}</a></p>
+    <h3>{{name}}</h3>
+    <p class="text-danger" role="alert" data-region="speech-message"></p>
+    <p aria-live="polite" data-region="status"></p>
+    {{#items}}
+        <h4 class="speechpractice-text">{{number}}. {{text}}</h4>
+        {{#attempts}}
+            <p class="mb-0">{{time}}</p>
+            {{#result}}{{> mod_speechpractice/result}}{{/result}}
+        {{/attempts}}
+        {{^attempts}}<p>{{#str}}noattempts, mod_speechpractice{{/str}}</p>{{/attempts}}
+    {{/items}}
+</div>
+{{#js}}
+require(['mod_speechpractice/report'], (report) => report.init('#speechpractice-report'));
+{{/js}}

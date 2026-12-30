@@ -217,3 +217,52 @@ function speechpractice_pluginfile($course, $cm, $context, $filearea, $args, $fo
     }
     send_stored_file($file, 0, 0, $forcedownload, $options + ['cacheability' => 'private']);
 }
+
+/**
+ * Adds the activity to the course reset form.
+ *
+ * @param MoodleQuickForm $mform The form.
+ */
+function speechpractice_reset_course_form_definition($mform): void {
+    $mform->addElement('header', 'speechpracticeheader', get_string('modulenameplural', 'mod_speechpractice'));
+    $mform->addElement('advcheckbox', 'reset_speechpractice', get_string('resetanswers', 'mod_speechpractice'));
+}
+
+/**
+ * Default values for the course reset form.
+ *
+ * @param stdClass $course The course.
+ * @return array
+ */
+function speechpractice_reset_course_form_defaults($course): array {
+    return ['reset_speechpractice' => 1];
+}
+
+/**
+ * Deletes learners' answers and moves due dates when a course is reset.
+ *
+ * @param stdClass $data Reset settings.
+ * @return array What was done.
+ */
+function speechpractice_reset_userdata($data): array {
+    global $DB;
+    $status = [];
+    $component = get_string('modulenameplural', 'mod_speechpractice');
+    if (!empty($data->reset_speechpractice)) {
+        foreach ($DB->get_records('speechpractice', ['course' => $data->courseid]) as $instance) {
+            $cm = get_coursemodule_from_instance('speechpractice', $instance->id, $data->courseid, false, MUST_EXIST);
+            \mod_speechpractice\local\learner_data::delete(context_module::instance($cm->id));
+            speechpractice_grade_item_update($instance, 'reset');
+        }
+        $status[] = [
+            'component' => $component,
+            'item' => get_string('resetanswers', 'mod_speechpractice'),
+            'error' => false,
+        ];
+    }
+    if ($data->timeshift) {
+        shift_course_mod_dates('speechpractice', ['duedate'], $data->timeshift, $data->courseid);
+        $status[] = ['component' => $component, 'item' => get_string('date'), 'error' => false];
+    }
+    return $status;
+}
