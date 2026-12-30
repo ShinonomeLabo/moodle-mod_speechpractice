@@ -1,0 +1,242 @@
+.path-mod-speechpractice .speechpractice-card {
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.path-mod-speechpractice .speechpractice-panel {
+    padding: 1.5rem 2rem;
+}
+
+.path-mod-speechpractice .speechpractice-shaded,
+.path-mod-speechpractice .speechpractice-result {
+    background: #f3f6f9;
+    border-top: 1px solid #ced4da;
+}
+
+.path-mod-speechpractice .speechpractice-text {
+    white-space: pre-line;
+}
+
+.path-mod-speechpractice .speechpractice-model {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.path-mod-speechpractice .speechpractice-weak {
+    display: inline-block;
+    text-align: center;
+    vertical-align: top;
+}
+
+.path-mod-speechpractice .speechpractice-weak-word {
+    border-bottom: 4px solid #b45309;
+    display: block;
+    line-height: 1.3;
+}
+
+.path-mod-speechpractice .speechpractice-weak-score {
+    color: #8a4b00;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.path-mod-speechpractice .speechpractice-weak > .speechpractice-weak-score {
+    display: block;
+}
+
+.path-mod-speechpractice .speechpractice-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.path-mod-speechpractice .speechpractice-button {
+    align-items: center;
+    border-radius: 8px;
+    display: inline-flex;
+    font-weight: 600;
+    min-height: 44px;
+}
+
+.path-mod-speechpractice .speechpractice-button[hidden] {
+    display: none;
+}
+
+.path-mod-speechpractice .speechpractice-result {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 2rem;
+}
+
+.path-mod-speechpractice .speechpractice-score {
+    flex: 0 0 9.5rem;
+}
+
+.path-mod-speechpractice .speechpractice-points {
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.path-mod-speechpractice .speechpractice-details {
+    flex: 1 1 20rem;
+    min-width: 0;
+}
+
+.path-mod-speechpractice .speechpractice-advice {
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+}
+
+.path-mod-speechpractice .speechpractice-advice-word {
+    font-size: 1.125rem;
+}
+
+.path-mod-speechpractice .speechpractice-diff {
+    font-size: 1.375rem;
+}
+
+.path-mod-speechpractice .speechpractice-diff ins,
+.path-mod-speechpractice .speechpractice-diff del {
+    padding: 0 0.25rem;
+    white-space: pre-wrap;
+}
+
+.path-mod-speechpractice .speechpractice-diff ins {
+    background: #dcebf8;
+    color: #0a4e8a;
+}
+
+.path-mod-speechpractice .speechpractice-diff del {
+    background: #fbe3df;
+    color: #8f1d14;
+}
+
+.path-mod-speechpractice .speechpractice-status p {
+    margin: 0;
+    padding: 0 2rem;
+}
+
+.path-mod-speechpractice .speechpractice-status p:not(:empty):not(.visually-hidden) {
+    padding-bottom: 1rem;
+}
+
+.path-mod-speechpractice .speechpractice-recorder {
+    align-items: center;
+    border-top: 1px solid #ced4da;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    justify-content: space-between;
+}
+
+.path-mod-speechpractice .speechpractice-record,
+.path-mod-speechpractice .speechpractice-record:hover,
+.path-mod-speechpractice .speechpractice-record:disabled {
+    background: #b42318;
+    border-radius: 26px;
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    min-height: 52px;
+    padding: 0.5rem 1.75rem;
+}
+
+.path-mod-speechpractice .speechpractice-record:hover {
+    background: #8f1d14;
+}
+
+.path-mod-speechpractice .speechpractice-recording .speechpractice-status {
+    background: #fdf1ef;
+    border-top: 1px solid #ced4da;
+    padding-top: 1.25rem;
+}
+
+.path-mod-speechpractice .speechpractice-recording [data-region="status"] {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.path-mod-speechpractice .speechpractice-recording [data-region="result"],
+.path-mod-speechpractice .speechpractice-recording .speechpractice-recorder .form-check {
+    display: none;
+}
+
+.path-mod-speechpractice .speechpractice-recording .speechpractice-recorder {
+    background: #fdf1ef;
+    border-top: 0;
+    justify-content: flex-end;
+}
+
+.path-mod-speechpractice .speechpractice-move {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.25rem;
+    min-height: 44px;
+}
+
+.path-mod-speechpractice .speechpractice-table {
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-collapse: separate;
+    border-radius: 12px;
+    border-spacing: 0;
+    overflow: clip;
+}
+
+.path-mod-speechpractice .speechpractice-table thead th {
+    background: #f3f6f9;
+    vertical-align: bottom;
+}
+
+.path-mod-speechpractice .speechpractice-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.path-mod-speechpractice .speechpractice-best {
+    font-size: 1.125rem;
+}
+
+.path-mod-speechpractice .speechpractice-none {
+    color: #495057;
+}
+
+.path-mod-speechpractice .speechpractice-chip {
+    background: #e9ecef;
+    border-radius: 6px;
+    color: #343a40;
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.125rem 0.625rem;
+}
+
+.path-mod-speechpractice .speechpractice-chip-waiting {
+    background: #fff0d6;
+    color: #7a4200;
+}
+
+@media (max-width: 575.98px) {
+    .path-mod-speechpractice .speechpractice-panel {
+        padding: 1.25rem 1rem;
+    }
+
+    .path-mod-speechpractice .speechpractice-model {
+        font-size: 1.5625rem;
+    }
+
+    .path-mod-speechpractice .speechpractice-status p {
+        padding: 0 1rem;
+    }
+
+    .path-mod-speechpractice .speechpractice-recorder .speechpractice-buttons,
+    .path-mod-speechpractice .speechpractice-record {
+        width: 100%;
+    }
+}

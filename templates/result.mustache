@@ -1,0 +1,85 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_speechpractice/result
+
+    The outcome of one attempt.
+
+    Example context (json):
+    {
+        "attemptid": 5, "itemid": 2, "scored": true, "score": "78", "estimate": true, "message": "", "canassess": false,
+        "comment": "Clear and easy to follow.", "hasbest": true, "best": "78", "hasweakwords": true,
+        "weakwords": [
+            {"text": "window", "index": 0, "score": "62", "missing": false,
+                "sounds": [{"expected": "w", "heard": "v", "tip": "Round your lips."}]}
+        ],
+        "dictation": false, "showanswer": false, "answer": "", "expected": "", "diff": [], "recordingurl": "#"
+    }
+}}
+<div class="speechpractice-panel speechpractice-result" data-attempt="{{attemptid}}">
+    {{#scored}}
+        <div class="speechpractice-score">
+            <p class="mb-1"><span class="speechpractice-points">{{score}}</span> {{#str}}points, mod_speechpractice{{/str}}</p>
+            {{#estimate}}<p class="small mb-0">{{#str}}aiestimate, mod_speechpractice{{/str}}</p>{{/estimate}}
+            {{#hasbest}}<p class="small mb-0">{{#str}}bestscore, mod_speechpractice, {{best}}{{/str}}</p>{{/hasbest}}
+        </div>
+    {{/scored}}
+    <div class="speechpractice-details">
+        {{#message}}<p>{{message}}</p>{{/message}}
+        {{#comment}}<p>{{comment}}</p>{{/comment}}
+        {{#weakwords}}
+            <div class="speechpractice-advice">
+                <p class="mb-1"><strong class="speechpractice-advice-word">{{text}}</strong>
+                    <span class="speechpractice-weak-score">▲ {{score}}</span>
+                    {{#missing}}{{#str}}wordmissing, mod_speechpractice{{/str}}{{/missing}}</p>
+                {{#sounds}}
+                    <p class="mb-1">{{#str}}soundheard, mod_speechpractice, {"expected": {{#quote}}{{expected}}{{/quote}}, "heard": {{#quote}}{{heard}}{{/quote}} }{{/str}} {{tip}}</p>
+                {{/sounds}}
+                <div class="speechpractice-buttons">
+                    <button type="button" class="btn btn-outline-primary speechpractice-button" data-action="play-speech"
+                        data-item="{{itemid}}" data-word="{{index}}" aria-pressed="false">▶ {{#str}}playword, mod_speechpractice, {{text}}{{/str}}</button>
+                    {{#recordingurl}}
+                        <button type="button" class="btn btn-outline-primary speechpractice-button" data-action="play-recording"
+                            data-url="{{recordingurl}}">▶ {{#str}}playrecording, mod_speechpractice{{/str}}</button>
+                    {{/recordingurl}}
+                </div>
+            </div>
+        {{/weakwords}}
+        {{#dictation}}
+            <dl class="mb-0">
+                {{#showanswer}}
+                    <dt>{{#str}}youranswer, mod_speechpractice{{/str}}</dt>
+                    <dd>{{answer}}</dd>
+                {{/showanswer}}
+                <dt>{{#str}}modelanswer, mod_speechpractice{{/str}}</dt>
+                <dd class="speechpractice-text">{{expected}}</dd>
+                <dt>{{#str}}comparison, mod_speechpractice{{/str}}</dt>
+                <dd class="speechpractice-diff">{{#diff}}{{#missing}}<ins><span class="visually-hidden">{{#str}}diffmissing, mod_speechpractice{{/str}}</span>{{text}}</ins>{{/missing}}{{#extra}}<del><span class="visually-hidden">{{#str}}diffextra, mod_speechpractice{{/str}}</span>{{text}}</del>{{/extra}}{{^missing}}{{^extra}}{{text}}{{/extra}}{{/missing}}{{/diff}}</dd>
+            </dl>
+            <p class="small mb-0">{{#str}}difflegend, mod_speechpractice{{/str}}</p>
+        {{/dictation}}
+        <div class="speechpractice-buttons">
+            {{^hasweakwords}}{{#recordingurl}}
+                <button type="button" class="btn btn-outline-primary speechpractice-button" data-action="play-recording"
+                    data-url="{{recordingurl}}">▶ {{#str}}playrecording, mod_speechpractice{{/str}}</button>
+            {{/recordingurl}}{{/hasweakwords}}
+            {{#canassess}}
+                <button type="button" class="btn btn-primary speechpractice-button" data-action="assess">{{#str}}assessagain, mod_speechpractice{{/str}}</button>
+            {{/canassess}}
+        </div>
+    </div>
+</div>

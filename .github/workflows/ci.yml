@@ -1,0 +1,178 @@
+name: Moodle Plugin CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Code checks
+    runs-on: ubuntu-24.04
+    services: &services
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 8
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MYSQL_USER: root
+          MYSQL_ALLOW_EMPTY_PASSWORD: "true"
+          MYSQL_CHARACTER_SET_SERVER: utf8mb4
+          MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval 10s --health-timeout 5s --health-retries 8
+    env:
+      DB: pgsql
+      MOODLE_BRANCH: MOODLE_503_STABLE
+    steps:
+      - &checkout
+        name: Check out the plugin
+        uses: actions/checkout@v5
+        with:
+          path: plugin
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pgsql, mysqli, gd, zip, intl, soap, sodium
+          ini-values: max_input_vars=5000
+          coverage: none
+      - &initialise
+        name: Initialise moodle-plugin-ci
+        run: |
+          composer create-project -n --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci '^4 || ^5'
+          echo "$(cd ci/bin; pwd)" >> "$GITHUB_PATH"
+          echo "$(cd ci/vendor/bin; pwd)" >> "$GITHUB_PATH"
+          sudo locale-gen en_AU.UTF-8
+      - &install
+        name: Install Moodle
+        run: moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
+      - name: PHP lint
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci phplint
+      - name: Moodle Code Checker
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci codechecker --max-warnings 0
+      - name: Moodle PHPDoc Checker
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci phpdoc --max-warnings 0
+      - name: Validate
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci validate
+      - name: Upgrade savepoints
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci savepoints
+      - name: Mustache lint
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci mustache
+      - name: Grunt
+        if: ${{ !cancelled() }}
+        run: moodle-plugin-ci grunt --max-lint-warnings 0
+
+  phpunit:
+    name: PHPUnit / ${{ matrix.moodle }} / ${{ matrix.database }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    services: *services
+    strategy:
+      fail-fast: false
+      matrix:
+        moodle: [MOODLE_500_STABLE, MOODLE_501_STABLE, MOODLE_502_STABLE, MOODLE_503_STABLE]
+        database: [mariadb, pgsql]
+        php: ['8.3', '8.4', '8.5']
+    env:
+      DB: ${{ matrix.database }}
+      MOODLE_BRANCH: ${{ matrix.moodle }}
+    steps:
+      - *checkout
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pgsql, mysqli, gd, zip, intl, soap, sodium
+          ini-values: max_input_vars=5000
+          coverage: none
+      - *initialise
+      - name: Install Moodle
+        if: ${{ matrix.php != '8.5' || matrix.moodle == 'MOODLE_503_STABLE' }}
+        run: moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
+      # Moodle 5.0 to 5.2 do not officially support PHP 8.5: their lock files cap the PHP version and
+      # core itself raises deprecation notices, which moodle-plugin-ci treats as a failed installation.
+      # Tolerate exactly those two things, so that the plugin's own tests still run in full.
+      - name: Install Moodle (PHP newer than this Moodle supports)
+        if: ${{ matrix.php == '8.5' && matrix.moodle != 'MOODLE_503_STABLE' }}
+        env:
+          COMPOSER_IGNORE_PLATFORM_REQ: php+
+        run: |
+          set -o pipefail
+          moodle-plugin-ci install --no-init --plugin ./plugin --db-host=127.0.0.1
+          cd moodle
+          util=admin/tool/phpunit/cli/util.php
+          if [ -d public ]; then util="public/$util"; fi
+          for action in --install --buildconfig --buildcomponentconfigs; do
+            php -d log_errors=1 -d error_log= "$util" "$action" 2>&1 | tee -a "$RUNNER_TEMP/init.log"
+          done
+          if grep -E 'PHP (Deprecated|Warning|Notice|Fatal error|Parse error)' "$RUNNER_TEMP/init.log" | grep 'mod/speechpractice/'; then
+            echo '::error::The plugin itself raises PHP messages on this PHP version.'
+            exit 1
+          fi
+      - name: PHPUnit
+        if: ${{ matrix.php != '8.5' || matrix.moodle == 'MOODLE_503_STABLE' }}
+        run: moodle-plugin-ci phpunit --fail-on-warning
+      # Every test runs and has to pass here too. The only difference is that a deprecation notice
+      # fails the job when it comes from the plugin, not when it comes from Moodle core.
+      - name: PHPUnit (PHP newer than this Moodle supports)
+        if: ${{ matrix.php == '8.5' && matrix.moodle != 'MOODLE_503_STABLE' }}
+        run: |
+          set -o pipefail
+          config=moodle/mod/speechpractice/phpunit.xml
+          if [ -d moodle/public ]; then config=moodle/public/mod/speechpractice/phpunit.xml; fi
+          grep -q 'failOnDeprecation="true"' "$config"
+          sed -i 's/failOnDeprecation="true"/failOnDeprecation="false"/' "$config"
+          moodle-plugin-ci phpunit --fail-on-warning | tee "$RUNNER_TEMP/phpunit.log"
+          if sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/phpunit.log" | grep -E '^[0-9]+\) .*/mod/speechpractice/.*\.php:[0-9]+'; then
+            echo '::error::The plugin itself raises deprecation notices on this PHP version.'
+            exit 1
+          fi
+
+  behat:
+    name: Behat / Chrome
+    runs-on: ubuntu-24.04
+    services: *services
+    env:
+      DB: pgsql
+      MOODLE_BRANCH: MOODLE_503_STABLE
+      PHP_CLI_SERVER_WORKERS: 8
+    steps:
+      - *checkout
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pgsql, mysqli, gd, zip, intl, soap, sodium
+          ini-values: max_input_vars=5000
+          coverage: none
+      - *initialise
+      - *install
+      - name: Behat
+        run: moodle-plugin-ci behat --profile chrome
+      - name: Keep the failure screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: behat-failures
+          path: moodledata/behat_dump
+          if-no-files-found: ignore
+          retention-days: 7
