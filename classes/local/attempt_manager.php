@@ -130,6 +130,7 @@ class attempt_manager {
      * @return \stdClass The attempt.
      */
     public function save_recording(\stdClass $item, int $userid, string $audio, string $mimetype): \stdClass {
+        global $DB;
         if (!self::scoring_available()) {
             throw new assessment_exception('assessnotconfigured');
         }
@@ -142,16 +143,22 @@ class attempt_manager {
         }
 
         $attempt = $this->save($item, $userid, item_manager::TYPE_PRONUNCIATION, ['state' => self::PENDING]);
-        get_file_storage()->create_file_from_string([
-            'contextid' => self::context_of_item($item->id)->id,
-            'component' => 'mod_speechpractice',
-            'filearea' => 'recording',
-            'itemid' => $attempt->id,
-            'filepath' => '/',
-            'filename' => 'recording.' . self::TYPES[$mimetype],
-            'mimetype' => $mimetype,
-            'userid' => $userid,
-        ], $audio);
+        try {
+            get_file_storage()->create_file_from_string([
+                'contextid' => self::context_of_item($item->id)->id,
+                'component' => 'mod_speechpractice',
+                'filearea' => 'recording',
+                'itemid' => $attempt->id,
+                'filepath' => '/',
+                'filename' => 'recording.' . self::TYPES[$mimetype],
+                'mimetype' => $mimetype,
+                'userid' => $userid,
+            ], $audio);
+        } catch (\Throwable $e) {
+            // Without its recording the attempt could never be scored, and would only use up the limit.
+            $DB->delete_records('speechpractice_attempts', ['id' => $attempt->id]);
+            throw $e;
+        }
 
         // The browser asks for the score right away. The task covers closed browsers and failures.
         $task = new assess_attempt_task();

@@ -70,8 +70,32 @@ function speechpractice_update_instance(stdClass $data, $mform = null): bool {
     $DB->update_record('speechpractice', $data);
     $instance = $DB->get_record('speechpractice', ['id' => $data->id], '*', MUST_EXIST);
     $instance->cmidnumber = $data->cmidnumber ?? '';
-    speechpractice_grade_item_update($instance);
+    // Answers given while the activity was not graded need their grades now.
+    speechpractice_update_grades($instance);
     return true;
+}
+
+/**
+ * Tells the course page about an activity.
+ *
+ * @param stdClass $cm Course module record.
+ * @return cached_cm_info|false
+ */
+function speechpractice_get_coursemodule_info($cm) {
+    global $DB;
+    $instance = $DB->get_record('speechpractice', ['id' => $cm->instance], 'id, name, intro, introformat, duedate');
+    if (!$instance) {
+        return false;
+    }
+    $info = new cached_cm_info();
+    $info->name = $instance->name;
+    if ($cm->showdescription) {
+        $info->content = format_module_intro('speechpractice', $instance, $cm->id, false);
+    }
+    if ($instance->duedate) {
+        $info->customdata = ['duedate' => (int) $instance->duedate];
+    }
+    return $info;
 }
 
 /**

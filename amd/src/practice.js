@@ -22,6 +22,7 @@
  */
 
 import {call as fetchMany} from 'core/ajax';
+import {prefetchStrings} from 'core/prefetch';
 import {getString} from 'core/str';
 import Templates from 'core/templates';
 import * as Player from 'mod_speechpractice/player';
@@ -37,9 +38,16 @@ const SCORING_TIMEOUT = 90000;
  * @param {Object} args Arguments.
  * @returns {Promise<Object>}
  */
-const send = (name, args) => fetchMany(
-    [{methodname: `mod_speechpractice_${name}`, args}], true, true, false, SCORING_TIMEOUT
-)[0];
+const send = async(name, args) => {
+    try {
+        return await fetchMany(
+            [{methodname: `mod_speechpractice_${name}`, args}], true, true, false, SCORING_TIMEOUT
+        )[0];
+    } catch (error) {
+        // An error code comes from Moodle and explains itself. Without one, the connection failed.
+        throw error?.errorcode ? error : new Error(await getString('connectionfailed', 'mod_speechpractice'));
+    }
+};
 
 /**
  * Converts a recording for sending.
@@ -206,10 +214,13 @@ class Practice {
         const shadowing = this.find('[data-region="shadow"]').checked;
         this.say('');
         Player.unlock();
-        if (shadowing) {
-            await this.startWithSpeech(seconds);
-        } else {
-            this.recording = await Recorder.start(seconds);
+        this.find('[data-region="retry"]').hidden = true;
+        const microphone = await Recorder.open();
+        try {
+            this.recording = shadowing ? await this.startWithSpeech(microphone, seconds) : microphone.record(seconds);
+        } catch (error) {
+            microphone.close();
+            throw error;
         }
         let endCountdown = () => null;
         try {
@@ -233,23 +244,19 @@ class Practice {
     /**
      * Starts the model speech and the recording at the same moment.
      *
+     * @param {Object} microphone The open microphone.
      * @param {Number} seconds Longest recording.
+     * @returns {Promise<Object>} The recording.
      */
-    startWithSpeech(seconds) {
+    async startWithSpeech(microphone, seconds) {
         const speech = Player.fromButton(this.find('[data-action="play-speech"]'));
+        const stopped = await getString('shadowstopped', 'mod_speechpractice');
         return new Promise((resolve, reject) => {
             Player.play(speech, {
                 reuse: this.root.dataset.reuse === '1',
-                onStart: () => {
-                    Recorder.start(seconds).then((recording) => {
-                        this.recording = recording;
-                        return resolve();
-                    }).catch((error) => {
-                        Player.stop();
-                        reject(error);
-                    });
-                },
-            }).catch(reject);
+                onStart: () => resolve(microphone.record(seconds)),
+            // Once the recording has started, this rejection has no effect.
+            }).then(() => reject(new Error(stopped))).catch(reject);
         });
     }
 
@@ -264,13 +271,20 @@ class Practice {
             const audio = await toBase64(this.unsent);
             ({attemptid} = await send('submit_recording', {itemid: this.item, audio, mimetype: this.unsent.type}));
         } catch (error) {
-            // An error code comes from Moodle and explains itself. Without one, the connection failed.
-            resend.hidden = Boolean(error.errorcode);
+            // Sending again helps when the connection failed or another answer was being saved.
+            resend.hidden = Boolean(error.errorcode) && error.errorcode !== 'errorsaving';
             throw error.errorcode ? error : new Error(await getString('sendfailed', 'mod_speechpractice'));
         }
         this.unsent = null;
         resend.hidden = true;
-        await this.assess(attemptid);
+        try {
+            await this.assess(attemptid);
+        } catch (error) {
+            const retry = this.find('[data-region="retry"]');
+            retry.dataset.attempt = attemptid;
+            retry.hidden = false;
+            throw error;
+        }
     }
 
     /**
@@ -284,7 +298,7 @@ class Practice {
         try {
             response = await send('assess_attempt', {attemptid});
         } catch (error) {
-            // The recording is safe on the server, and reloading the page offers to score it.
+            // The recording is safe on the server.
             throw error.errorcode ? error : new Error(await getString('assessfailed', 'mod_speechpractice'));
         }
         await this.show(response);
@@ -297,6 +311,10 @@ class Practice {
      */
     async show(response) {
         Templates.replaceNodeContents(this.find('[data-region="result"]'), response.html, '');
+        const retry = this.find('[data-region="retry"]');
+        if (retry) {
+            retry.hidden = true;
+        }
         if (response.model) {
             Templates.replaceNodeContents(this.find('[data-region="model"]'), response.model, '');
         }
@@ -329,5 +347,9 @@ class Practice {
  */
 export const init = (selector) => {
     Player.init(selector);
+    // These must be on the page before the connection fails.
+    prefetchStrings('mod_speechpractice', [
+        'assessfailed', 'connectionfailed', 'recordagain', 'sendfailed', 'speechfailed', 'statusscoring', 'statussending',
+    ]);
     return new Practice(document.querySelector(selector));
 };

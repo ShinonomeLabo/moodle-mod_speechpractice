@@ -38,7 +38,6 @@ $PAGE->set_heading(get_string('pluginname', 'mod_speechpractice'));
 
 $results = [];
 if (data_submitted() && confirm_sesskey()) {
-    \core\session\manager::write_close();
     $results = \core\di::get(\mod_speechpractice\local\connection_check::class)->run();
 }
 

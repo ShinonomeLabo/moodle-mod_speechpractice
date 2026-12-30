@@ -39,7 +39,8 @@ Feature: Practise listening, dictation and pronunciation
     And I should see "▲ 62"
     And I should see "Round your lips."
     And I press "Model: window"
-    And I should not see "The speech could not be created"
+    And I wait "2" seconds
+    And I should not see "The speech could not be played"
     And I press "● Record again"
     And I wait "1" seconds
     And I press "■ Stop"
@@ -72,7 +73,8 @@ Feature: Practise listening, dictation and pronunciation
     And I press "● Record"
     Then I should see "The microphone is blocked."
     And I press "Play"
-    And I should not see "The speech could not be created"
+    And I wait "2" seconds
+    And I should not see "The speech could not be played"
 
   Scenario: A learner who does not agree keeps a fair grade
     Given the following "mod_speechpractice > items" exist:
@@ -94,3 +96,41 @@ Feature: Practise listening, dictation and pronunciation
     And I should see "100" in the "Hanako Student" "table_row"
     And I follow "Hanako Student"
     And I should see "Your answer"
+
+  Scenario: Playing the model while shadowing waits for it does not lock the page
+    Given the following "mod_speechpractice > items" exist:
+      | speechpractice | type          | content      | lang  | voice     |
+      | Airport        | pronunciation | window seat. | en_us | Testvoice |
+    When I am on the "Airport" "speechpractice activity" page logged in as "student1"
+    And I press "I agree and I am 18 or older"
+    And the microphone hears a tone
+    And the model speech never arrives
+    And I set the field "Record while the model speech plays (use earphones)" to "1"
+    And I press "● Record"
+    And the page has requested the model speech
+    And I press "Play"
+    Then I should see "Recording did not start because the model speech was stopped."
+    And the "● Record" "button" should be enabled
+
+  Scenario: A lost connection is explained and the answer can be sent again
+    Given the following "mod_speechpractice > items" exist:
+      | speechpractice | type          | content      | lang  | voice     |
+      | Airport        | dictation     | Good morning | en_us | Testvoice |
+      | Airport        | pronunciation | window seat. | en_us | Testvoice |
+    When I am on the "Airport" "speechpractice activity" page logged in as "student1"
+    And I set the field "Type what you hear" to "good morning"
+    And the next "submit_dictation" request loses its connection
+    And I press "Check"
+    Then I should see "The server could not be reached."
+    And I press "Check"
+    And I should see "100 points"
+    And I follow "Next"
+    And I press "I agree and I am 18 or older"
+    And the microphone hears a tone
+    And the next "assess_attempt" request loses its connection
+    And I press "● Record"
+    And I wait "1" seconds
+    And I press "■ Stop"
+    And I should see "The recording could not be scored."
+    And I press "Score this recording"
+    And I should see "78 points"

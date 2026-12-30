@@ -22,6 +22,7 @@
  */
 
 import {call as fetchMany} from 'core/ajax';
+import {prefetchStrings} from 'core/prefetch';
 import {getString} from 'core/str';
 import * as Player from 'mod_speechpractice/player';
 
@@ -32,6 +33,7 @@ import * as Player from 'mod_speechpractice/player';
  */
 export const init = (selector) => {
     Player.init(selector);
+    prefetchStrings('mod_speechpractice', ['connectionfailed', 'speechfailed']);
     const root = document.querySelector(selector);
     const status = root.querySelector('[data-region="status"]');
     root.addEventListener('click', async(event) => {
@@ -48,7 +50,8 @@ export const init = (selector) => {
                 await fetchMany([{methodname: 'mod_speechpractice_assess_attempt', args: {attemptid}}])[0];
                 window.location.reload();
             } catch (error) {
-                status.textContent = error.message;
+                status.textContent = error?.errorcode
+                    ? error.message : await getString('connectionfailed', 'mod_speechpractice');
                 button.disabled = false;
             }
         }

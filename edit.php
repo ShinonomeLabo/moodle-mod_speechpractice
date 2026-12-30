@@ -88,6 +88,7 @@ if ($action === 'edit') {
         'voices' => $available,
         'answered' => $item && $manager->is_answered($itemid),
         'type' => $item->type ?? null,
+        'lang' => $item->lang ?? null,
     ]);
     if ($form->is_cancelled()) {
         redirect($listurl);

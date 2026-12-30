@@ -156,4 +156,15 @@ final class client_test extends \advanced_testcase {
         $client->synthesise('Hi', 'en_us', 'Kayla', 75);
         $this->assertSame(0, $this->mock->count());
     }
+
+    public function test_a_redirect_is_not_followed_with_the_key(): void {
+        $client = $this->client([new Response(307, ['Location' => 'https://other.example.com/']), $this->audio()]);
+        try {
+            $client->synthesise('Hi', 'en_us', 'Kayla');
+            $this->fail('A redirect must be an error.');
+        } catch (exception $e) {
+            $this->assertSame('speechfailed', $e->errorcode);
+        }
+        $this->assertSame('speech.example.com', $this->mock->getLastRequest()->getUri()->getHost());
+    }
 }

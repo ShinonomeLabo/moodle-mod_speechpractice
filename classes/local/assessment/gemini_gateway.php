@@ -73,6 +73,8 @@ class gemini_gateway implements assessor {
                     'cf-aig-skip-cache' => 'true',
                 ],
                 'json' => $this->body($request),
+                // A redirect would send the keys and the recording to another address.
+                'allow_redirects' => false,
                 'http_errors' => false,
                 'timeout' => self::TIMEOUT,
             ]);

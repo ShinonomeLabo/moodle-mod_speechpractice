@@ -110,4 +110,18 @@ final class report_page_test extends \advanced_testcase {
         groups_add_member($group->id, $teacher->id);
         $this->assertSame(['Mine X'], array_keys($this->rows()));
     }
+
+    public function test_a_best_score_of_zero_is_shown(): void {
+        global $PAGE;
+        $this->create_activity();
+        $user = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_speechpractice');
+        $generator->create_attempt(['itemid' => $this->dictation->id, 'userid' => $user->id, 'score' => 0]);
+        $PAGE->set_url('/mod/speechpractice/report.php');
+        $cm = get_fast_modinfo($this->course->id)->get_cm($this->instance->cmid);
+        $page = new report_page($this->instance, $cm, \context_module::instance($cm->id));
+        $output = $PAGE->get_renderer('core');
+        $html = $output->render_from_template('mod_speechpractice/report', $page->export_for_template($output));
+        $this->assertStringContainsString('speechpractice-best">0<', $html);
+    }
 }

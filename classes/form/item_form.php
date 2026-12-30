@@ -122,6 +122,9 @@ class item_form extends \moodleform {
         }
         $data['type'] ??= $this->_customdata['type'];
         $item = self::to_item($data);
+        if ($this->_customdata['answered'] && $item->lang !== $this->_customdata['lang']) {
+            $errors['voicevalue'] = get_string('erroranswered', 'mod_speechpractice');
+        }
         foreach (item_manager::validate($item) as $field => $key) {
             $errors[$field] = get_string($key, 'mod_speechpractice', item_manager::MAX_LENGTH[$item->type] ?? null);
         }

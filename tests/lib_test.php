@@ -88,4 +88,49 @@ final class lib_test extends \advanced_testcase {
         $grades = grade_get_grades($course->id, 'mod', 'speechpractice', $instance->id, $user->id);
         $this->assertNull($grades->items[0]->grades[$user->id]->grade);
     }
+
+    public function test_the_due_date_is_an_activity_date(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $due = time() + DAYSECS;
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_speechpractice');
+        $with = $generator->create_instance(['course' => $course->id, 'duedate' => $due]);
+        $without = $generator->create_instance(['course' => $course->id]);
+        $dates = fn(\stdClass $instance): array => \core\activity_dates::get_dates_for_module(
+            get_fast_modinfo($course)->get_cm($instance->cmid),
+            get_admin()->id
+        );
+        $this->assertSame([$due], array_column($dates($with), 'timestamp'));
+        $this->assertSame([], $dates($without));
+    }
+
+    public function test_description_can_be_shown_on_the_course_page(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $instance = $this->getDataGenerator()->create_module('speechpractice', [
+            'course' => $course->id, 'intro' => 'Say it aloud', 'introformat' => FORMAT_HTML, 'showdescription' => 1,
+        ]);
+        $cm = get_fast_modinfo($course)->get_cm($instance->cmid);
+        $this->assertStringContainsString('Say it aloud', $cm->get_formatted_content());
+    }
+
+    public function test_turning_grading_on_grades_earlier_answers(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $user = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_speechpractice');
+        $instance = $generator->create_instance(['course' => $course->id, 'grade' => 0]);
+        $item = $generator->create_item(['speechpracticeid' => $instance->id, 'type' => 'dictation']);
+        $generator->create_attempt(['itemid' => $item->id, 'userid' => $user->id, 'score' => 50]);
+
+        $instance->instance = $instance->id;
+        $instance->grade = 100;
+        speechpractice_update_instance($instance);
+
+        $grades = grade_get_grades($course->id, 'mod', 'speechpractice', $instance->id, $user->id);
+        $this->assertEquals(50, $grades->items[0]->grades[$user->id]->grade);
+    }
 }

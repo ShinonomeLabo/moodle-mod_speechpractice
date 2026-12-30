@@ -18,7 +18,7 @@
 | 項目 | 内容 |
 |---|---|
 | Moodle | 5.0〜5.3 |
-| PHP | お使いの Moodle が対応する版。`intl` 拡張が必要 |
+| PHP | 8.3 以降で、お使いの Moodle が対応する版。`intl` 拡張が必要 |
 | 音声 | ReadSpeaker speechCloud の契約 |
 | 発音の採点(任意) | 認証を有効にした Cloudflare AI Gateway と、有料プランの Gemini API キー |
 | 録音 | HTTPS と、録音に対応したブラウザ |

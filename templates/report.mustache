@@ -24,7 +24,7 @@
         "hasitems": true, "haslearners": true,
         "items": [{"number": 1, "type": "Pronunciation", "text": "A window seat."}],
         "learners": [
-            {"name": "Hanako Sato", "url": "#", "grade": "90", "cells": [{"score": "90", "count": 2, "status": "", "class": ""}]}
+            {"name": "Hanako Sato", "url": "#", "grade": "90", "cells": [{"hasscore": true, "score": "90", "count": 2, "status": "", "class": ""}]}
         ]
     }
 }}
@@ -50,7 +50,7 @@
                 <td><strong>{{grade}}</strong></td>
                 {{#cells}}
                 <td>
-                    {{#score}}<strong class="speechpractice-best">{{score}}</strong>{{/score}}
+                    {{#hasscore}}<strong class="speechpractice-best">{{score}}</strong>{{/hasscore}}
                     {{#status}}<span class="{{class}}">{{status}}</span>{{/status}}
                     {{#count}}<br><small class="text-muted">{{#str}}attemptcount, mod_speechpractice, {{count}}{{/str}}</small>{{/count}}
                 </td>

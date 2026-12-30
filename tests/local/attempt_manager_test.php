@@ -285,4 +285,23 @@ final class attempt_manager_test extends \advanced_testcase {
         $manager->assess($attempt->id);
         $this->assertSame('ja', \core\di::get(assessor::class)->requests[0]->feedbacklang);
     }
+
+    public function test_a_recording_that_cannot_be_stored_uses_no_attempt(): void {
+        global $DB;
+        $manager = $this->manager();
+        $item = $this->item();
+        $first = $manager->save_recording($item, $this->user->id, 'VOICE', 'audio/webm');
+        // Files that already sit where the next recording would go make storing it fail.
+        $record = ['contextid' => \context_module::instance($this->instance->cmid)->id, 'component' => 'mod_speechpractice',
+            'filearea' => 'recording', 'filepath' => '/', 'filename' => 'recording.webm'];
+        foreach (range(1, 5) as $step) {
+            get_file_storage()->create_file_from_string($record + ['itemid' => $first->id + $step], 'X');
+        }
+        try {
+            $manager->save_recording($item, $this->user->id, 'VOICE', 'audio/webm');
+            $this->fail('Storing must fail.');
+        } catch (\stored_file_creation_exception) {
+            $this->assertSame(1, $DB->count_records('speechpractice_attempts', ['itemid' => $item->id]));
+        }
+    }
 }

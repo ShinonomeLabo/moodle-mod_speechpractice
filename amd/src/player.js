@@ -31,6 +31,7 @@ const audio = new Audio();
 const reused = new Map();
 let current = 0;
 let finishCurrent = null;
+let loading = null;
 
 /**
  * Fetches one part of the speech.
@@ -38,9 +39,10 @@ let finishCurrent = null;
  * @param {Object} speech What to play.
  * @param {Number} segment Number of the part.
  * @param {Boolean} reuse Whether the page may keep the sound for the next playback.
+ * @param {AbortSignal} signal Gives up when the speech is no longer wanted.
  * @returns {Promise<Blob>}
  */
-const fetchSpeech = async(speech, segment, reuse) => {
+const fetchSpeech = async(speech, segment, reuse, signal) => {
     const params = new URLSearchParams({item: speech.item, segment, slow: speech.slow ? 1 : 0});
     if (speech.word !== undefined) {
         params.set('word', speech.word);
@@ -50,7 +52,7 @@ const fetchSpeech = async(speech, segment, reuse) => {
         return reused.get(key);
     }
     params.set('sesskey', Config.sesskey);
-    const response = await fetch(`${Config.wwwroot}/mod/speechpractice/play.php?${params}`);
+    const response = await fetch(`${Config.wwwroot}/mod/speechpractice/play.php?${params}`, {signal});
     if (!response.ok || !(response.headers.get('Content-Type') || '').startsWith('audio/')) {
         const answer = await response.json().catch(() => ({}));
         throw new Error(answer.error || await getString('speechfailed', 'mod_speechpractice'));
@@ -81,6 +83,7 @@ const playToEnd = (url) => new Promise((resolve, reject) => {
  */
 export const stop = () => {
     current++;
+    loading?.abort();
     audio.onerror = null;
     audio.pause();
     if (finishCurrent) {
@@ -126,9 +129,18 @@ export const playUrl = (url) => {
 export const play = async(speech, {reuse, onStart = () => null}) => {
     unlock();
     const run = current;
+    loading = new AbortController();
+    const {signal} = loading;
     const count = speech.word === undefined ? speech.count : 1;
     for (let segment = 0; segment < count; segment++) {
-        const blob = await fetchSpeech(speech, segment, reuse);
+        let blob = null;
+        try {
+            blob = await fetchSpeech(speech, segment, reuse, signal);
+        } catch (error) {
+            if (!signal.aborted) {
+                throw error;
+            }
+        }
         if (run !== current) {
             return;
         }

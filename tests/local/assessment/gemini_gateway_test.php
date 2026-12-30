@@ -242,4 +242,15 @@ final class gemini_gateway_test extends \advanced_testcase {
     public function test_container_gives_the_gateway(): void {
         $this->assertInstanceOf(gemini_gateway::class, \core\di::get(assessor::class));
     }
+
+    public function test_a_redirect_is_not_followed_with_the_keys(): void {
+        $this->mock->append(new Response(307, ['Location' => 'https://other.example.com/']));
+        try {
+            $this->assess($this->answer());
+            $this->fail('A redirect must be an error.');
+        } catch (exception $e) {
+            $this->assertSame('assessfailed', $e->errorcode);
+        }
+        $this->assertSame('gateway.example.com', $this->mock->getLastRequest()->getUri()->getHost());
+    }
 }

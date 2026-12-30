@@ -22,7 +22,7 @@ Pronunciation scores are estimates by AI, and the pages say so. Do not use them 
 | | |
 |---|---|
 | Moodle | 5.0 to 5.3 |
-| PHP | A version that your Moodle version supports, with the `intl` extension |
+| PHP | 8.3 or later, in a version that your Moodle version supports, with the `intl` extension |
 | Speech | Your own ReadSpeaker speechCloud contract |
 | Pronunciation scoring (optional) | A Cloudflare AI Gateway with authentication, and a Gemini API key on a paid plan |
 | Recording | HTTPS, and a browser that can record audio |

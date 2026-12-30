@@ -195,6 +195,8 @@ class client {
         try {
             return $this->http->request('POST', $config->speechcloudurl, [
                 'form_params' => ['key' => trim($config->speechcloudkey)] + $fields,
+                // A redirect would send the key to another address.
+                'allow_redirects' => false,
                 'http_errors' => false,
                 'timeout' => self::TIMEOUT,
             ]);

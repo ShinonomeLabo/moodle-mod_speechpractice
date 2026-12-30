@@ -81,6 +81,66 @@ class behat_mod_speechpractice extends behat_base {
     }
 
     /**
+     * Keeps the model speech on the current page from arriving.
+     *
+     * @Given the model speech never arrives
+     */
+    public function the_model_speech_never_arrives(): void {
+        $this->execute_script(
+            "const original = window.fetch;
+            window.fetch = (url, options) => {
+                if (!String(url).includes('/play.php')) {
+                    return original(url, options);
+                }
+                window.speechRequested = true;
+                return new Promise((resolve, reject) => {
+                    options.signal.addEventListener('abort', () => reject(options.signal.reason));
+                });
+            };"
+        );
+    }
+
+    /**
+     * Waits until the page has asked for the model speech.
+     *
+     * @Given the page has requested the model speech
+     */
+    public function the_page_has_requested_the_model_speech(): void {
+        if (!$this->getSession()->wait(self::get_extended_timeout() * 1000, 'window.speechRequested === true')) {
+            throw new \Behat\Mink\Exception\ExpectationException('The speech was not requested', $this->getSession());
+        }
+    }
+
+    /**
+     * Makes one request of the current page fail as if the network were down.
+     *
+     * @Given the next :name request loses its connection
+     * @param string $name Name of the server function without the plugin prefix.
+     */
+    public function the_next_request_loses_its_connection(string $name): void {
+        $name = json_encode('mod_speechpractice_' . $name);
+        $this->execute_script(
+            "let lost = false;
+            const lose = (url) => !lost && String(url?.url ?? url).includes($name) && (lost = true);
+            const {open, send} = XMLHttpRequest.prototype;
+            XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+                this.requested = url;
+                return open.call(this, method, url, ...rest);
+            };
+            XMLHttpRequest.prototype.send = function(...args) {
+                if (lose(this.requested)) {
+                    setTimeout(() => this.dispatchEvent(new ProgressEvent('error')));
+                    return;
+                }
+                send.apply(this, args);
+            };
+            const original = window.fetch;
+            window.fetch = (url, ...rest) => lose(url)
+                ? Promise.reject(new TypeError('Failed to fetch')) : original(url, ...rest);"
+        );
+    }
+
+    /**
      * Replaces the browser function that opens the microphone.
      *
      * @param string $body Body of the new function.

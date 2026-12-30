@@ -93,6 +93,9 @@
                 </div>
                 <div class="speechpractice-buttons">
                     <button type="button" class="btn btn-outline-primary speechpractice-button" data-action="resend" hidden>{{#str}}resend, mod_speechpractice{{/str}}</button>
+                    <span data-region="retry" data-attempt="" hidden>
+                        <button type="button" class="btn btn-primary speechpractice-button" data-action="assess">{{#str}}assessagain, mod_speechpractice{{/str}}</button>
+                    </span>
                     <button type="button" class="btn speechpractice-record" data-action="record">{{^answered}}{{#str}}record, mod_speechpractice{{/str}}{{/answered}}{{#answered}}{{#str}}recordagain, mod_speechpractice{{/str}}{{/answered}}</button>
                 </div>
             </div>

@@ -143,6 +143,7 @@ class report_page implements renderable, templatable {
             $status = '';
         }
         return [
+            'hasscore' => $summary && $summary->best !== null,
             'score' => $summary && $summary->best !== null ? format_float($summary->best, 0) : '',
             'count' => $summary->attempts ?? 0,
             'status' => $status,

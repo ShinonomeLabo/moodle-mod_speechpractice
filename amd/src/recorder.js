@@ -51,39 +51,52 @@ const explain = (error) => {
 const isSupported = () => Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
 /**
- * Starts recording.
+ * Records until the time is up or stop() is called.
  *
+ * @param {MediaRecorder} recorder The recorder.
+ * @param {String} mimeType Type to use when the browser does not report one.
  * @param {Number} maxSeconds Recording stops by itself after this time.
- * @returns {Promise<{stop: Function, finished: Promise<Blob>}>} Rejects with an Error that can be shown to the learner.
+ * @param {Function} close Turns the microphone off.
+ * @returns {{stop: Function, finished: Promise<Blob>}}
  */
-export const start = async(maxSeconds) => {
+const record = (recorder, mimeType, maxSeconds, close) => {
+    const chunks = [];
+    const stop = () => {
+        if (recorder.state !== 'inactive') {
+            recorder.stop();
+        }
+    };
+    const timer = setTimeout(stop, maxSeconds * 1000);
+    const finished = new Promise((resolve) => {
+        recorder.ondataavailable = (event) => chunks.push(event.data);
+        recorder.onstop = () => {
+            clearTimeout(timer);
+            close();
+            resolve(new Blob(chunks, {type: recorder.mimeType || mimeType}));
+        };
+    });
+    recorder.start();
+    return {stop, finished};
+};
+
+/**
+ * Opens the microphone, which may first ask the learner. Nothing is recorded yet.
+ *
+ * @returns {Promise<{record: Function, close: Function}>} Rejects with an Error that can be shown to the learner.
+ */
+export const open = async() => {
     if (!isSupported()) {
         throw new Error(await getString('micunsupported', 'mod_speechpractice'));
     }
     let stream = null;
+    const close = () => stream?.getTracks().forEach((track) => track.stop());
     try {
         stream = await navigator.mediaDevices.getUserMedia({audio: true});
         const mimeType = TYPES.find((type) => MediaRecorder.isTypeSupported(type));
         const recorder = new MediaRecorder(stream, {mimeType, audioBitsPerSecond: BITS_PER_SECOND});
-        const chunks = [];
-        const stop = () => {
-            if (recorder.state !== 'inactive') {
-                recorder.stop();
-            }
-        };
-        const timer = setTimeout(stop, maxSeconds * 1000);
-        const finished = new Promise((resolve) => {
-            recorder.ondataavailable = (event) => chunks.push(event.data);
-            recorder.onstop = () => {
-                clearTimeout(timer);
-                stream.getTracks().forEach((track) => track.stop());
-                resolve(new Blob(chunks, {type: recorder.mimeType || mimeType}));
-            };
-        });
-        recorder.start();
-        return {stop, finished};
+        return {close, record: (maxSeconds) => record(recorder, mimeType, maxSeconds, close)};
     } catch (error) {
-        stream?.getTracks().forEach((track) => track.stop());
+        close();
         throw new Error(await explain(error));
     }
 };
