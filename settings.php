@@ -68,4 +68,13 @@ if ($ADMIN->fulltree) {
     $settings->add($secret('geminikey'));
     $settings->add($string('geminimodel', 'gemini-helium', PARAM_TEXT));
     $settings->add($number('retentiondays', 180));
+
+    $settings->add(new admin_setting_heading(
+        'mod_speechpractice/testconnection',
+        $text('testconnection'),
+        html_writer::link(
+            new moodle_url('/mod/speechpractice/testconnection.php'),
+            get_string('testopen', 'mod_speechpractice')
+        )
+    ));
 }
