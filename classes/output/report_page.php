@@ -56,10 +56,11 @@ class report_page implements renderable, templatable {
 
     #[\Override]
     public function export_for_template(renderer_base $output): array {
-        $items = array_values(array_filter(
+        // The keys stay, because the learner's page numbers the listening items too.
+        $items = array_filter(
             (new item_manager($this->instance, $this->context))->all(),
             fn(\stdClass $item): bool => $item->type !== item_manager::TYPE_LISTEN
-        ));
+        );
         $group = (int) groups_get_activity_group($this->cm, true);
         $users = [];
         $total = 0;
@@ -99,14 +100,14 @@ class report_page implements renderable, templatable {
                     'grade' => $grade === null
                         ? get_string('noattempts', 'mod_speechpractice')
                         : format_float($grade, 1, true, true),
-                    'cells' => array_map(
+                    'cells' => array_values(array_map(
                         fn(\stdClass $item): array => $this->cell(
                             $item,
                             $summaries[$user->id][$item->id] ?? null,
                             isset($declined[$user->id])
                         ),
                         $items
-                    ),
+                    )),
                 ];
             }, $users)),
         ];

@@ -124,4 +124,25 @@ final class report_page_test extends \advanced_testcase {
         $html = $output->render_from_template('mod_speechpractice/report', $page->export_for_template($output));
         $this->assertStringContainsString('speechpractice-best">0<', $html);
     }
+
+    public function test_numbers_match_the_learners_page(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $generator = $this->getDataGenerator()->get_plugin_generator('mod_speechpractice');
+        $this->course = $this->getDataGenerator()->create_course();
+        $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $this->instance = $generator->create_instance(['course' => $this->course->id]);
+        foreach (['listen', 'dictation', 'listen', 'pronunciation'] as $type) {
+            $generator->create_item(['speechpracticeid' => $this->instance->id, 'type' => $type]);
+        }
+        $PAGE->set_url('/mod/speechpractice/report.php');
+        $cm = get_fast_modinfo($this->course->id)->get_cm($this->instance->cmid);
+        $page = new report_page($this->instance, $cm, \context_module::instance($cm->id));
+        $data = $page->export_for_template($PAGE->get_renderer('core'));
+
+        $this->assertSame([2, 4], array_column($data['items'], 'number'));
+        // The template only repeats lists, so the cells must not keep the keys of the items.
+        $this->assertSame([0, 1], array_keys($data['learners'][0]['cells']));
+    }
 }
