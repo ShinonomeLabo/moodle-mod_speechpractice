@@ -129,7 +129,23 @@ jobs:
             exit 1
           fi
       - name: PHPUnit
+        if: ${{ matrix.php != '8.5' || matrix.moodle == 'MOODLE_503_STABLE' }}
         run: moodle-plugin-ci phpunit --fail-on-warning
+      # Every test runs and has to pass here too. The only difference is that a deprecation notice
+      # fails the job when it comes from the plugin, not when it comes from Moodle core.
+      - name: PHPUnit (PHP newer than this Moodle supports)
+        if: ${{ matrix.php == '8.5' && matrix.moodle != 'MOODLE_503_STABLE' }}
+        run: |
+          set -o pipefail
+          config=moodle/mod/speechpractice/phpunit.xml
+          if [ -d moodle/public ]; then config=moodle/public/mod/speechpractice/phpunit.xml; fi
+          grep -q 'failOnDeprecation="true"' "$config"
+          sed -i 's/failOnDeprecation="true"/failOnDeprecation="false"/' "$config"
+          moodle-plugin-ci phpunit --fail-on-warning | tee "$RUNNER_TEMP/phpunit.log"
+          if sed 's/\x1b\[[0-9;]*m//g' "$RUNNER_TEMP/phpunit.log" | grep -E '^[0-9]+\) .*/mod/speechpractice/.*\.php:[0-9]+'; then
+            echo '::error::The plugin itself raises deprecation notices on this PHP version.'
+            exit 1
+          fi
 
   behat:
     name: Behat / Chrome

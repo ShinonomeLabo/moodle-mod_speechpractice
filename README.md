@@ -71,9 +71,10 @@ scoring again.
 
 ## What has been tested
 
-- Automated tests pass on Moodle 5.0 to 5.3 with MariaDB and PostgreSQL on PHP 8.3 and 8.4.
-- On PHP 8.5 they pass on Moodle 5.3. They cannot run on Moodle 5.0 to 5.2, because Moodle itself does not install
-  cleanly on PHP 8.5 there. Check the Moodle documentation for the PHP versions that Moodle supports.
+- Automated tests pass on Moodle 5.0 to 5.3 with MariaDB and PostgreSQL on PHP 8.3, 8.4 and 8.5.
+- On PHP 8.5, Moodle 5.0 to 5.2 raise deprecation notices in Moodle's own code, and Moodle 5.2 needs Composer to ignore
+  its PHP version limit. The tests allow for this. Check the Moodle documentation for the PHP versions that Moodle
+  supports before you use such a combination.
 - Automated tests use simulated services and never contact speechCloud, Cloudflare or Google.
 - Voice listing and speech generation have been checked against the real speechCloud service.
 - **Pronunciation scoring has not yet been checked with the real AI services or with human recordings.** Its accuracy
