@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The list of results numbers the items as the learner's page does
+
 ## 0.1.0-beta1
 
 First public beta.
